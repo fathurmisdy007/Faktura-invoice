@@ -87,7 +87,9 @@
     <!-- SAVE BUTTON -->
     <div class="border-t border-gray-100 pt-6 flex justify-end">
         <button type="submit"
-            class="bg-gray-900 text-white px-8 py-3 rounded-2xl font-semibold hover:bg-gray-800 transition">
+            class="inline-flex justify-center bg-gradient-to-r from-green-500 to-blue-600 
+               text-white px-5 py-3 rounded-2xl text-sm font-semibold 
+               shadow hover:scale-105 transition">
             Save Template
         </button>
     </div>
