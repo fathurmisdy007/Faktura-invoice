@@ -133,9 +133,11 @@ public function whatsapp(Invoice $invoice)
         $user->business_id
     )->first();
 
-    if (!$template || empty($template->template)) {
-        abort(500, 'Template pesan belum dibuat.');
-    }
+   if (!$template || empty($template->template)) {
+    return redirect()
+        ->route('app.settings.template.edit')
+        ->with('error', 'Silakan buat template pesan terlebih dahulu.');
+}
 
     $message = $template->template;
 
