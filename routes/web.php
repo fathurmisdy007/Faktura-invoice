@@ -48,6 +48,15 @@ Route::middleware(['auth', 'verified'])
         Route::get('invoices/{invoice}/whatsapp', [InvoiceController::class, 'whatsapp'])
             ->name('invoices.whatsapp');
 
+            Route::patch('invoices/{invoice}/paid', [InvoiceController::class, 'markAsPaid'])
+    ->name('invoices.paid');
+
+    Route::post('invoices/{invoice}/mark-paid',
+    [InvoiceController::class, 'markPaid'])
+    ->name('invoices.markPaid');
+
+
+
         // Settings
         Route::prefix('settings')
             ->name('settings.')
@@ -81,6 +90,8 @@ Route::middleware(['auth', 'admin'])
 
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])
             ->name('dashboard');
+
+
     });
 
 

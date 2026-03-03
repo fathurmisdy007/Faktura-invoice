@@ -112,6 +112,34 @@
 
         </div>
 
+  @if($invoice->computed_status === 'paid')
+<div class="mt-6 bg-green-50 p-6 rounded-2xl border border-green-100">
+
+    <h3 class="font-semibold text-green-700 mb-4">
+        Informasi Pembayaran
+    </h3>
+
+    <p><strong>Tanggal:</strong> 
+        {{ \Carbon\Carbon::parse($invoice->paid_at)->format('d M Y H:i') }}
+    </p>
+
+    <p><strong>Metode:</strong> 
+        {{ $invoice->payment_method }}
+    </p>
+
+    @if($invoice->payment_proof)
+        <div class="mt-4">
+            <a href="{{ asset('storage/'.$invoice->payment_proof) }}"
+                target="_blank"
+                class="text-blue-600 underline">
+                Lihat Bukti Pembayaran
+            </a>
+        </div>
+    @endif
+
+</div>
+@endif
+
         {{-- ACTION BUTTONS --}}
         <div class="mt-6 flex gap-3">
 

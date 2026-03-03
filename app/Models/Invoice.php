@@ -8,47 +8,69 @@ use Carbon\Carbon;
 
 class Invoice extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
-        'business_id',
-        'customer_id',
-        'invoice_number',
-        'issue_date',
-        'due_date',
-        'total_amount',
-        'status'
+    'business_id',
+    'customer_id',
+    'invoice_number',
+    'issue_date',
+    'due_date',
+    'total_amount',
+    'status',
+    'paid_at',
+    'payment_method',
+    'payment_note',
+    'payment_proof'
+];
+
+    protected $casts = [
+        'issue_date' => 'date',
+        'due_date'   => 'date',
+        'paid_at'    => 'datetime',
     ];
+
+    /*
+    |--------------------------------------------------------------------------
+    | RELATIONSHIPS
+    |--------------------------------------------------------------------------
+    */
 
     public function business()
     {
         return $this->belongsTo(Business::class);
     }
 
-
     public function customer()
     {
         return $this->belongsTo(Customer::class);
     }
 
-   public function items()
+    public function items()
     {
         return $this->hasMany(InvoiceItem::class);
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | COMPUTED STATUS
+    |--------------------------------------------------------------------------
+    */
+
     public function getComputedStatusAttribute()
-{
-    if ($this->status === 'paid') {
-        return 'paid';
-    }
+    {
+        if ($this->status === 'paid') {
+            return 'paid';
+        }
 
-    if ($this->status === 'draft') {
-        return 'draft';
-    }
+        if ($this->status === 'draft') {
+            return 'draft';
+        }
 
-    if (Carbon::today()->gt(Carbon::parse($this->due_date))) {
-        return 'overdue';
-    }
+        if ($this->status === 'unpaid' && $this->due_date->isPast()) {
+            return 'overdue';
+        }
 
-    return 'unpaid';
+        return 'unpaid';
+    }
 }
-}
-
