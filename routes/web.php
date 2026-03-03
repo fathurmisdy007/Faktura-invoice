@@ -40,11 +40,11 @@ Route::middleware(['auth', 'verified'])
         // Invoices
         Route::resource('invoices', InvoiceController::class);
 
-        // 🔥 Kirim Invoice (ubah status draft -> unpaid)
+        // Send Invoice (draft → unpaid)
         Route::patch('invoices/{invoice}/send', [InvoiceController::class, 'send'])
             ->name('invoices.send');
 
-        // 🔥 Kirim WhatsApp Manual
+        // WhatsApp Manual
         Route::get('invoices/{invoice}/whatsapp', [InvoiceController::class, 'whatsapp'])
             ->name('invoices.whatsapp');
 
@@ -53,16 +53,16 @@ Route::middleware(['auth', 'verified'])
             ->name('settings.')
             ->group(function () {
 
-                Route::get('/bank', [BankSettingController::class, 'edit'])
+                Route::get('bank', [BankSettingController::class, 'edit'])
                     ->name('bank.edit');
 
-                Route::put('/bank', [BankSettingController::class, 'update'])
+                Route::put('bank', [BankSettingController::class, 'update'])
                     ->name('bank.update');
 
-                Route::get('/template', [MessageTemplateController::class, 'edit'])
+                Route::get('template', [MessageTemplateController::class, 'edit'])
                     ->name('template.edit');
 
-                Route::put('/template', [MessageTemplateController::class, 'update'])
+                Route::put('template', [MessageTemplateController::class, 'update'])
                     ->name('template.update');
             });
     });

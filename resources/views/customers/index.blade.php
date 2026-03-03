@@ -14,7 +14,9 @@
                 </div>
 
                 <button onclick="document.getElementById('formCard').classList.toggle('hidden')"
-                    class="bg-gray-900 text-white px-5 py-2 rounded-xl text-sm font-semibold hover:bg-gray-800 transition">
+                    class="inline-flex justify-center bg-gradient-to-r from-green-500 to-blue-600 
+               text-white px-5 py-3 rounded-2xl text-sm font-semibold 
+               shadow hover:scale-105 transition">
                     + Tambah Customer
                 </button>
             </div>
