@@ -1,4 +1,5 @@
 <x-app-layout>
+
 <div class="min-h-screen bg-gray-50">
 <div class="max-w-7xl mx-auto px-10 py-12 space-y-12">
 

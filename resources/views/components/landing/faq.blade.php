@@ -22,8 +22,8 @@
                     class="absolute inset-0 rounded-[40px]
                            bg-gradient-to-br from-blue-500/5 to-green-400/5">
                 </div>
-
                 <img src="{{ asset('images/tanya.png') }}" alt="Ilustrasi Tanya" class="relative w-full object-contain">
+
             </div>
 
         </div>
