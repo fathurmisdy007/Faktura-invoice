@@ -66,6 +66,16 @@
             </div>
 
             <!-- Heading -->
+            <h3 
+                x-show="show"
+                x-transition:enter="transition ease-out duration-700"
+                x-transition:enter-start="opacity-0 -translate-y-4"
+                x-transition:enter-end="opacity-100 translate-y-0"
+                class="text-2xl md:text-3xl font-bold text-gray-900 mb-4"
+            >
+                Faktura
+            </h3>
+
             <h2 x-show="show" x-transition:enter="transition ease-out duration-700 delay-200"
                 x-transition:enter-start="opacity-0 -translate-y-6" x-transition:enter-end="opacity-100 translate-y-0"
                 class="text-4xl md:text-6xl font-extrabold leading-tight text-gray-900 mb-6">

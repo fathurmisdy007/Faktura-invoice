@@ -1,5 +1,5 @@
 <x-app-layout>
-    <div class="max-w-5xl mx-auto p-6">
+    <div class="max-w-5xl mx-auto p-6 min-h-screen bg-gray-50 dark:bg-gray-950">
 
         {{-- HEADER --}}
         <div class="flex items-center justify-between mb-6">

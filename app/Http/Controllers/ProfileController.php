@@ -38,6 +38,22 @@ class ProfileController extends Controller
     }
 
     /**
+     * Update only the user's display name (username in UI).
+     */
+    public function updateUsername(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+        ]);
+
+        $request->user()->forceFill([
+            'name' => $validated['name'],
+        ])->save();
+
+        return Redirect::back()->with('success', 'Username berhasil diperbarui.');
+    }
+
+    /**
      * Delete the user's account.
      */
     public function destroy(Request $request): RedirectResponse

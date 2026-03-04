@@ -45,6 +45,7 @@
             document.documentElement.classList.toggle('dark', isDark);
         })();
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -53,6 +54,7 @@
 
 <div x-data="{
         open: false,
+        editProfileOpen: false,
         isMobile: window.innerWidth < 640,
         darkMode: localStorage.getItem('theme') === 'dark',
         sidebarCollapsed: localStorage.getItem('sidebarCollapsed') === '1',
@@ -71,6 +73,7 @@
             localStorage.setItem('sidebarCollapsed', this.sidebarCollapsed ? '1' : '0');
         }
     }"
+    @open-profile-modal.window="editProfileOpen = true"
     class="h-screen flex overflow-hidden">
 
     @include('layouts.navigation')
@@ -133,6 +136,45 @@
 
     <div x-show="open" x-cloak @click="open = false"
         class="fixed inset-0 z-40 bg-black/40 sm:hidden"></div>
+
+    <div x-show="editProfileOpen" x-cloak class="fixed inset-0 z-[80] flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/60" @click="editProfileOpen = false"></div>
+        <div class="relative w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 text-gray-900 shadow-2xl dark:border-gray-700 dark:bg-[#1f1f22] dark:text-white">
+            <h3 class="text-xl font-semibold">Edit profile</h3>
+
+            <div class="mt-6 flex justify-center">
+                <div class="h-24 w-24 rounded-full bg-emerald-500 text-3xl font-semibold flex items-center justify-center">
+                    {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                </div>
+            </div>
+
+            <form method="POST" action="{{ route('profile.username.update') }}" class="mt-6 space-y-4">
+                @csrf
+                @method('PATCH')
+
+                <div>
+                    <label for="username" class="mb-1 block text-sm text-gray-700 dark:text-gray-300">Username</label>
+                    <input id="username" name="name" type="text" required
+                        value="{{ old('name', Auth::user()->name) }}"
+                        class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 placeholder-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-0 dark:border-gray-600 dark:bg-[#202125] dark:text-white">
+                </div>
+
+                <p class="text-sm text-gray-600 dark:text-gray-400">
+                    Hanya username yang bisa diubah dari popup ini.
+                </p>
+
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" @click="editProfileOpen = false"
+                        class="rounded-full border border-gray-300 px-4 py-2 text-sm hover:bg-gray-100 dark:border-gray-500 dark:hover:bg-white/10">
+                        Cancel
+                    </button>
+                    <button type="submit" class="rounded-full bg-gray-900 px-5 py-2 text-sm font-medium text-white hover:bg-gray-700 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200">
+                        Save
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 
 </body>

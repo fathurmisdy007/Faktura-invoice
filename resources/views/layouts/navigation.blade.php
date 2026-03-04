@@ -11,8 +11,8 @@
         :class="(sidebarCollapsed && !isMobile) ? 'justify-center' : 'justify-between'">
         <a href="{{ auth()->user()->role === 'admin' ? route('admin.dashboard') : route('app.dashboard') }}"
             class="flex items-center gap-2 overflow-hidden">
-            <img src="{{ asset('images/fakturaicon.png') }}" class="h-8 w-8" alt="FAKTURA">
-            <span x-show="!sidebarCollapsed || isMobile" x-cloak class="font-semibold text-gray-800 dark:text-gray-100">FAKTURA</span>
+            <img x-show="sidebarCollapsed && !isMobile" x-cloak src="{{ asset('images/fakturaicon.png') }}" class="h-8 w-8" alt="FAKTURA Icon">
+            <img x-show="!sidebarCollapsed || isMobile" x-cloak src="{{ asset('images/nav.png') }}" class="h-9 w-auto" alt="FAKTURA Logo">
         </a>
 
         <button @click="toggleSidebar()"
@@ -182,17 +182,37 @@
                 <p class="text-xs text-gray-500 dark:text-gray-300 truncate">{{ Auth::user()->email }}</p>
             </div>
 
-            <a href="#"
+            <button type="button"
+                @click="accountOpen = false; $dispatch('open-profile-modal')"
                 class="mt-2 w-full flex items-center justify-between rounded-lg px-2 py-2 text-sm text-gray-700 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-white/10 transition">
-                <span>Help</span>
+                <span>Edit profile</span>
                 <svg class="h-4 w-4 text-gray-500 dark:text-gray-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                 </svg>
-            </a>
+            </button>
 
-            <form method="POST" action="{{ route('logout') }}" class="mt-1">
+            <form method="POST" action="{{ route('logout') }}" class="mt-1" x-ref="logoutForm">
                 @csrf
-                <button type="submit"
+                <button type="button"
+                    @click="
+                        if (window.Swal) {
+                            Swal.fire({
+                                title: 'Logout sekarang?',
+                                text: 'Kamu akan keluar dari sesi saat ini.',
+                                icon: 'warning',
+                                showCancelButton: true,
+                                confirmButtonText: 'Ya, logout',
+                                cancelButtonText: 'Batal',
+                                confirmButtonColor: '#dc2626'
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    $refs.logoutForm.submit();
+                                }
+                            });
+                        } else if (confirm('Logout sekarang?')) {
+                            $refs.logoutForm.submit();
+                        }
+                    "
                     class="w-full flex items-center gap-2 rounded-lg px-2 py-2 text-sm text-red-600 dark:text-red-300 hover:bg-gray-100 dark:hover:bg-white/10 hover:text-red-700 dark:hover:text-red-200 transition">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M10 3H5a2 2 0 00-2 2v14a2 2 0 002 2h5v-2H5V5h5V3zm4.293 4.293L15.586 9H9v2h6.586l-1.293 1.293 1.414 1.414L19.414 10l-3.707-3.707-1.414 1.414z"/>

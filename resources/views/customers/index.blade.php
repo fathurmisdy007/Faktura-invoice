@@ -64,10 +64,18 @@
             <!-- Customer Table -->
             <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden">
 
-                <div class="p-6 border-b border-gray-100 dark:border-gray-800 flex justify-between items-center">
+                <div class="p-6 border-b border-gray-100 dark:border-gray-800 flex flex-col sm:flex-row gap-3 sm:gap-0 justify-between sm:items-center">
                     <h3 class="font-semibold text-gray-800 dark:text-gray-100">Daftar Customer</h3>
-                    <input type="text" placeholder="Search..."
-                        class="border border-gray-200 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 rounded-xl px-4 py-2 text-sm focus:ring-2 focus:ring-gray-900 dark:focus:ring-blue-500 focus:outline-none">
+                    <form method="GET" action="{{ route('app.customers.index') }}" class="w-full sm:w-auto">
+                        <div class="flex gap-2">
+                            <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Search..."
+                                class="w-full sm:w-64 border border-gray-200 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 rounded-xl px-4 py-2 text-sm focus:ring-2 focus:ring-gray-900 dark:focus:ring-blue-500 focus:outline-none">
+                            <button type="submit"
+                                class="bg-gray-900 dark:bg-gray-700 text-white px-4 py-2 rounded-xl text-sm font-semibold hover:bg-gray-800 dark:hover:bg-gray-600 transition">
+                                Cari
+                            </button>
+                        </div>
+                    </form>
                 </div>
 
                 @if($customers->count() > 0)
@@ -106,11 +114,15 @@
                 @else
                     <!-- Empty State -->
                     <div class="p-12 text-center">
-                        <p class="text-gray-400 dark:text-gray-500 mb-4">Belum ada customer</p>
-                        <button onclick="document.getElementById('formCard').classList.remove('hidden')"
-                            class="bg-gray-900 dark:bg-gray-700 text-white px-5 py-2 rounded-xl text-sm font-semibold hover:bg-gray-800 dark:hover:bg-gray-600 transition">
-                            Tambah Customer Pertama
-                        </button>
+                        @if(!empty($search ?? ''))
+                            <p class="text-gray-400 dark:text-gray-500 mb-4">Custemer Tidak ada</p>
+                        @else
+                            <p class="text-gray-400 dark:text-gray-500 mb-4">Belum ada customer</p>
+                            <button onclick="document.getElementById('formCard').classList.remove('hidden')"
+                                class="bg-gray-900 dark:bg-gray-700 text-white px-5 py-2 rounded-xl text-sm font-semibold hover:bg-gray-800 dark:hover:bg-gray-600 transition">
+                                Tambah Customer Pertama
+                            </button>
+                        @endif
                     </div>
                 @endif
 

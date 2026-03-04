@@ -46,7 +46,7 @@
         </p>
 
         <h2 class="text-3xl font-bold text-gray-900 dark:text-gray-100 mt-1">
-            Good Morning, {{ auth()->user()->name }} 👋
+            Selamat Datang, {{ auth()->user()->name }} 👋
         </h2>
 
         <p class="text-gray-500 dark:text-gray-400 mt-2 text-sm">
@@ -56,7 +56,9 @@
 </div>
 
 <!-- HERO -->
-<div class="bg-gradient-to-r from-gray-900 to-gray-800 text-white p-10 rounded-3xl shadow-xl">
+<div class="bg-gradient-to-r from-blue-600 to-emerald-500
+            text-white p-10 rounded-3xl shadow-xl
+            transition duration-500 hover:scale-[1.02] hover:shadow-2xl">
     <p class="text-gray-300 text-sm">Total Revenue</p>
     <h2 class="text-4xl font-bold mt-3 tracking-tight">
         Rp {{ number_format($totalRevenue,0,',','.') }}

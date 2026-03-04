@@ -4,17 +4,25 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Business;
+use Illuminate\Http\Request;
 
 class AdminBusinessController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $q = trim((string) $request->query('q', ''));
+
         $businesses = Business::withCount([
             'users',
             'customers',
             'invoices'
-        ])->latest()->get();
+        ])
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where('name', 'like', '%' . $q . '%');
+            })
+            ->latest()
+            ->get();
 
-        return view('admin.businesses.index', compact('businesses'));
+        return view('admin.businesses.index', compact('businesses', 'q'));
     }
 }

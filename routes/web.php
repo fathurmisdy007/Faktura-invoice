@@ -12,6 +12,7 @@ use App\Http\Controllers\User\DashboardController;
 use App\Http\Controllers\Admin\SystemSettingController;
 use App\Http\Controllers\Admin\AdminBusinessController;
 use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 
 /*
 |--------------------------------------------------------------------------
@@ -93,6 +94,8 @@ Route::middleware(['auth', 'admin'])
 
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])
             ->name('dashboard');
+        Route::get('/dashboard/stats', [AdminDashboardController::class, 'stats'])
+            ->name('dashboard.stats');
 
             Route::get('/settings/whatsapp', [SystemSettingController::class,'edit'])
     ->name('settings.whatsapp');
@@ -105,6 +108,9 @@ Route::put('/settings/whatsapp', [SystemSettingController::class,'update'])
 
     Route::get('/users', [AdminUserController::class, 'index'])
     ->name('users.index');
+
+    Route::resource('/customers', AdminCustomerController::class)
+    ->except(['show']);
 
     
 
@@ -121,6 +127,9 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/profile', [ProfileController::class, 'edit'])
         ->name('profile.edit');
+
+    Route::patch('/profile/username', [ProfileController::class, 'updateUsername'])
+        ->name('profile.username.update');
 
     Route::patch('/profile', [ProfileController::class, 'update'])
         ->name('profile.update');

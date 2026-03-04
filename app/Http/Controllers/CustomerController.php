@@ -8,13 +8,22 @@ use Illuminate\Support\Facades\Auth;
 
 class CustomerController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $customers = Customer::where('business_id', Auth::user()->business_id)
-                              ->latest()
-                              ->get();
+        $search = trim((string) $request->query('search', ''));
 
-        return view('customers.index', compact('customers'));
+        $customers = Customer::where('business_id', Auth::user()->business_id)
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($subQuery) use ($search) {
+                    $subQuery->where('name', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%")
+                        ->orWhere('phone', 'like', "%{$search}%");
+                });
+            })
+            ->latest()
+            ->get();
+
+        return view('customers.index', compact('customers', 'search'));
     }
 
     public function store(Request $request)
