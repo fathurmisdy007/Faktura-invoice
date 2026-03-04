@@ -1,175 +1,157 @@
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-200 shadow-sm">
+<aside
+    :class="[
+        open ? 'translate-x-0' : '-translate-x-full',
+        sidebarCollapsed ? 'sm:w-20' : 'sm:w-64'
+    ]"
+    class="fixed inset-y-0 left-0 z-50 w-64 h-screen bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800
+           transform sm:translate-x-0 sm:static sm:inset-0
+           transition-all duration-200 ease-in-out flex flex-col">
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
+    <div class="relative h-16 flex items-center border-b border-gray-200 dark:border-gray-800 px-4"
+        :class="sidebarCollapsed ? 'justify-center' : 'justify-between'">
+        <a href="{{ auth()->user()->role === 'admin' ? route('admin.dashboard') : route('app.dashboard') }}"
+            class="flex items-center gap-2 overflow-hidden">
+            <img src="{{ asset('images/fakturaicon.png') }}" class="h-8 w-8" alt="FAKTURA">
+            <span x-show="!sidebarCollapsed" x-cloak class="font-semibold text-gray-800 dark:text-gray-100">FAKTURA</span>
+        </a>
 
-            <!-- LEFT SIDE -->
-            <div class="flex items-center">
+        <button @click="toggleSidebar()"
+            class="hidden sm:inline-flex absolute right-3 text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400"
+            aria-label="Collapse sidebar">
+            <svg x-show="!sidebarCollapsed" x-cloak class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+            </svg>
+            <svg x-show="sidebarCollapsed" x-cloak class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+            </svg>
+        </button>
+    </div>
 
-                <!-- Logo -->
-                <a href="{{ auth()->user()->role === 'admin' ? route('admin.dashboard') : route('app.dashboard') }}"
-                class="flex items-center">
-                    <img src="{{ asset('images/nav.png') }}"
-                        alt="Faktura Logo"
-                        class="h-9 w-auto hover:opacity-80 transition duration-200">
-                </a>
-
-                <!-- Desktop Menu -->
-                <div class="hidden sm:flex sm:space-x-8 sm:ms-10">
-
-                    @if (auth()->user()->role === 'admin')
-                        <x-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.*')">
-                            Admin Dashboard
-                        </x-nav-link>
-                    @else
-                        <x-nav-link :href="route('app.dashboard')" :active="request()->routeIs('app.dashboard')">
-                            Dashboard
-                        </x-nav-link>
-
-                        <x-nav-link :href="route('app.customers.index')" :active="request()->routeIs('app.customers.*')">
-                            Customers
-                        </x-nav-link>
-
-                        <x-nav-link :href="route('app.invoices.index')" :active="request()->routeIs('app.invoices.*')">
-                            Invoices
-                        </x-nav-link>
-
-                        <x-nav-link :href="route('app.settings.bank.edit')" :active="request()->routeIs('app.settings.bank.*')">
-                            Pengaturan Bank
-                        </x-nav-link>
-
-                        <x-nav-link :href="route('app.settings.template.edit')" :active="request()->routeIs('app.settings.template.*')">
-                            Template Pesan
-                        </x-nav-link>
-                    @endif
-
-                </div>
-            </div>
-
-            <!-- RIGHT SIDE -->
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
-
-                <x-dropdown align="right" width="48">
-
-                    <x-slot name="trigger">
-                        <button
-                            class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-600 bg-white rounded-md hover:text-blue-600 transition">
-
-                            <div>{{ Auth::user()->name }}</div>
-
-                            <div class="ms-1">
-                                <svg class="fill-current h-4 w-4" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd"
-                                        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                        clip-rule="evenodd" />
-                                </svg>
-                            </div>
-
-                        </button>
-                    </x-slot>
-
-                    <x-slot name="content">
-
-                        <x-dropdown-link :href="route('profile.edit')">
-                            Profile
-                        </x-dropdown-link>
-
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <x-dropdown-link :href="route('logout')"
-                                onclick="event.preventDefault(); this.closest('form').submit();">
-                                Log Out
-                            </x-dropdown-link>
-                        </form>
-
-                    </x-slot>
-
-                </x-dropdown>
-
-            </div>
-
-            <!-- HAMBURGER -->
-            <div class="-me-2 flex items-center sm:hidden">
-                <button @click="open = ! open"
-                    class="inline-flex items-center justify-center p-2 rounded-md text-gray-500 hover:text-blue-600 hover:bg-gray-100 transition">
-
-                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                        <path :class="{ 'hidden': open, 'inline-flex': !open }" stroke-linecap="round"
-                            stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-
-                        <path :class="{ 'hidden': !open, 'inline-flex': open }" stroke-linecap="round"
-                            stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+    <nav class="flex-1 px-3 py-4 space-y-1 text-sm overflow-y-auto">
+        @if (auth()->user()->role === 'admin')
+            <a href="{{ route('admin.dashboard') }}"
+               class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition hover:bg-gray-100 dark:hover:bg-gray-800"
+               :class="sidebarCollapsed ? 'justify-center' : ''"
+               x-bind:title="sidebarCollapsed ? 'Dashboard' : ''">
+                <span class="{{ request()->routeIs('admin.*') ? 'text-blue-600' : 'text-gray-500' }}">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M3 11l9-8 9 8v10a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1V11z"/>
                     </svg>
-
-                </button>
-            </div>
-
-        </div>
-    </div>
-
-    <!-- MOBILE MENU -->
-    <div :class="{ 'block': open, 'hidden': !open }" class="hidden sm:hidden">
-
-        <div class="pt-2 pb-3 space-y-1">
-
-            @if (auth()->user()->role === 'admin')
-                <x-responsive-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.*')">
-                    Admin Dashboard
-                </x-responsive-nav-link>
-            @else
-                <x-responsive-nav-link :href="route('app.dashboard')" :active="request()->routeIs('app.dashboard')">
+                </span>
+                <span x-show="!sidebarCollapsed" x-cloak
+                    class="{{ request()->routeIs('admin.*') ? 'text-blue-600 font-semibold' : 'text-gray-700 dark:text-gray-200' }}">
                     Dashboard
-                </x-responsive-nav-link>
+                </span>
+            </a>
+        @else
+            <a href="{{ route('app.dashboard') }}"
+               class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('app.dashboard') ? 'bg-blue-50 dark:bg-blue-900/30' : 'hover:bg-gray-100 dark:hover:bg-gray-800' }}"
+               :class="sidebarCollapsed ? 'justify-center' : ''"
+               x-bind:title="sidebarCollapsed ? 'Dashboard' : ''">
+                <span class="{{ request()->routeIs('app.dashboard') ? 'text-blue-600' : 'text-gray-500' }}">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M3 11l9-8 9 8v10a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1V11z"/>
+                    </svg>
+                </span>
+                <span x-show="!sidebarCollapsed" x-cloak
+                    class="{{ request()->routeIs('app.dashboard') ? 'text-blue-600 font-semibold' : 'text-gray-700 dark:text-gray-200' }}">Dashboard</span>
+            </a>
 
-                <x-responsive-nav-link :href="route('app.customers.index')" :active="request()->routeIs('app.customers.*')">
-                    Customers
-                </x-responsive-nav-link>
+            <a href="{{ route('app.customers.index') }}"
+               class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('app.customers.*') ? 'bg-blue-50 dark:bg-blue-900/30' : 'hover:bg-gray-100 dark:hover:bg-gray-800' }}"
+               :class="sidebarCollapsed ? 'justify-center' : ''"
+               x-bind:title="sidebarCollapsed ? 'Customers' : ''">
+                <span class="{{ request()->routeIs('app.customers.*') ? 'text-blue-600' : 'text-gray-500' }}">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M16 11a4 4 0 10-4-4 4 4 0 004 4zm-8 2a4 4 0 10-4-4 4 4 0 004 4zm0 2c-3.314 0-6 1.79-6 4v1h12v-1c0-2.21-2.686-4-6-4zm8 0c-.815 0-1.59.109-2.3.306C14.53 16.116 15 17.01 15 18v2h9v-1c0-2.21-2.686-4-6-4z"/>
+                    </svg>
+                </span>
+                <span x-show="!sidebarCollapsed" x-cloak
+                    class="{{ request()->routeIs('app.customers.*') ? 'text-blue-600 font-semibold' : 'text-gray-700 dark:text-gray-200' }}">Customers</span>
+            </a>
 
-                <x-responsive-nav-link :href="route('app.invoices.index')" :active="request()->routeIs('app.invoices.*')">
-                    Invoices
-                </x-responsive-nav-link>
+            <a href="{{ route('app.invoices.index') }}"
+               class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('app.invoices.*') ? 'bg-blue-50 dark:bg-blue-900/30' : 'hover:bg-gray-100 dark:hover:bg-gray-800' }}"
+               :class="sidebarCollapsed ? 'justify-center' : ''"
+               x-bind:title="sidebarCollapsed ? 'Invoices' : ''">
+                <span class="{{ request()->routeIs('app.invoices.*') ? 'text-blue-600' : 'text-gray-500' }}">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M7 2h8l5 5v14a1 1 0 01-1 1H7a2 2 0 01-2-2V4a2 2 0 012-2zm8 1.5V8h4.5L15 3.5zM8 12h8v1.5H8V12zm0 4h8v1.5H8V16z"/>
+                    </svg>
+                </span>
+                <span x-show="!sidebarCollapsed" x-cloak
+                    class="{{ request()->routeIs('app.invoices.*') ? 'text-blue-600 font-semibold' : 'text-gray-700 dark:text-gray-200' }}">Invoices</span>
+            </a>
 
-                <x-responsive-nav-link :href="route('app.settings.bank.edit')" :active="request()->routeIs('app.settings.bank.*')">
-                    Pengaturan Bank
-                </x-responsive-nav-link>
+            <a href="{{ route('app.settings.bank.edit') }}"
+               class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('app.settings.bank.*') ? 'bg-blue-50 dark:bg-blue-900/30' : 'hover:bg-gray-100 dark:hover:bg-gray-800' }}"
+               :class="sidebarCollapsed ? 'justify-center' : ''"
+               x-bind:title="sidebarCollapsed ? 'Pengaturan Bank' : ''">
+                <span class="{{ request()->routeIs('app.settings.bank.*') ? 'text-blue-600' : 'text-gray-500' }}">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M3 10h18v2H3v-2zm2 4h2v5H5v-5zm4 0h2v5H9v-5zm4 0h2v5h-2v-5zm4 0h2v5h-2v-5zM2 20h20v2H2v-2zM12 2l10 5v2H2V7l10-5z"/>
+                    </svg>
+                </span>
+                <span x-show="!sidebarCollapsed" x-cloak
+                    class="{{ request()->routeIs('app.settings.bank.*') ? 'text-blue-600 font-semibold' : 'text-gray-700 dark:text-gray-200' }}">Pengaturan Bank</span>
+            </a>
 
-                <x-responsive-nav-link :href="route('app.settings.template.edit')" :active="request()->routeIs('app.settings.template.*')">
-                    Template Pesan
-                </x-responsive-nav-link>
-            @endif
+            <a href="{{ route('app.settings.template.edit') }}"
+               class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('app.settings.template.*') ? 'bg-blue-50 dark:bg-blue-900/30' : 'hover:bg-gray-100 dark:hover:bg-gray-800' }}"
+               :class="sidebarCollapsed ? 'justify-center' : ''"
+               x-bind:title="sidebarCollapsed ? 'Template Pesan' : ''">
+                <span class="{{ request()->routeIs('app.settings.template.*') ? 'text-blue-600' : 'text-gray-500' }}">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M4 4h16a1 1 0 011 1v14a1 1 0 01-1 1H4a1 1 0 01-1-1V5a1 1 0 011-1zm1 3v2h14V7H5zm0 4v2h10v-2H5z"/>
+                    </svg>
+                </span>
+                <span x-show="!sidebarCollapsed" x-cloak
+                    class="{{ request()->routeIs('app.settings.template.*') ? 'text-blue-600 font-semibold' : 'text-gray-700 dark:text-gray-200' }}">Template Pesan</span>
+            </a>
+        @endif
+    </nav>
 
-        </div>
-
-        <!-- USER INFO -->
-        <div class="pt-4 pb-1 border-t border-gray-200">
-
-            <div class="px-4">
-                <div class="font-medium text-base text-gray-800">
-                    {{ Auth::user()->name }}
-                </div>
-                <div class="font-medium text-sm text-gray-500">
-                    {{ Auth::user()->email }}
-                </div>
+    <div class="relative p-3 border-t border-gray-200 dark:border-gray-800" x-data="{ accountOpen: false }">
+        <button @click="accountOpen = !accountOpen"
+            class="w-full flex items-center gap-3 rounded-xl px-2.5 py-2 hover:bg-gray-100 dark:hover:bg-gray-800 transition"
+            :class="sidebarCollapsed ? 'justify-center' : ''"
+            x-bind:title="sidebarCollapsed ? 'Akun' : ''">
+            <div class="h-8 w-8 rounded-full bg-emerald-500 text-white text-xs font-semibold flex items-center justify-center">
+                {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
             </div>
 
-            <div class="mt-3 space-y-1">
+            <div class="min-w-0 text-left" x-show="!sidebarCollapsed" x-cloak>
+                <p class="text-sm font-medium text-gray-800 dark:text-gray-100 truncate">{{ Auth::user()->name }}</p>
+                <p class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ Auth::user()->email }}</p>
+            </div>
+        </button>
 
-                <x-responsive-nav-link :href="route('profile.edit')">
-                    Profile
-                </x-responsive-nav-link>
-
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <x-responsive-nav-link :href="route('logout')"
-                        onclick="event.preventDefault(); this.closest('form').submit();">
-                        Log Out
-                    </x-responsive-nav-link>
-                </form>
-
+        <div x-show="accountOpen" x-cloak @click.outside="accountOpen = false"
+            class="absolute left-3 right-3 bottom-16 rounded-2xl bg-[#2f2f31] text-white shadow-2xl border border-white/10 p-3 z-50"
+            :class="sidebarCollapsed ? 'left-4 right-auto w-64' : ''">
+            <div class="pb-3 border-b border-white/15">
+                <p class="text-sm font-semibold truncate">{{ Auth::user()->name }}</p>
+                <p class="text-xs text-gray-300 truncate">{{ Auth::user()->email }}</p>
             </div>
 
-        </div>
+            <a href="#"
+                class="mt-2 w-full flex items-center justify-between rounded-lg px-2 py-2 text-sm text-gray-100 hover:bg-white/10 transition">
+                <span>Help</span>
+                <svg class="h-4 w-4 text-gray-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+            </a>
 
+            <form method="POST" action="{{ route('logout') }}" class="mt-1">
+                @csrf
+                <button type="submit"
+                    class="w-full flex items-center gap-2 rounded-lg px-2 py-2 text-sm text-red-300 hover:bg-white/10 hover:text-red-200 transition">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M10 3H5a2 2 0 00-2 2v14a2 2 0 002 2h5v-2H5V5h5V3zm4.293 4.293L15.586 9H9v2h6.586l-1.293 1.293 1.414 1.414L19.414 10l-3.707-3.707-1.414 1.414z"/>
+                    </svg>
+                    Log out
+                </button>
+            </form>
+        </div>
     </div>
-
-</nav>
+</aside>
