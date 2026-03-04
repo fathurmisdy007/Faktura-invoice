@@ -11,19 +11,21 @@ class DashboardController extends Controller
     {
         $business = auth()->user()->business;
 
+        $invoices = $business->invoices()->get();
+
         // KPI
-        $totalInvoices = $business->invoices()->count();
+        $totalInvoices = $invoices->count();
 
-        $paidInvoices = $business->invoices()
-            ->where('status', 'paid')
+        $paidInvoices = $invoices
+            ->where('computed_status', 'paid')
             ->count();
 
-        $unpaidInvoices = $business->invoices()
-            ->whereIn('status', ['draft','sent','overdue'])
+        $unpaidInvoices = $invoices
+            ->whereIn('computed_status', ['unpaid','overdue'])
             ->count();
 
-        $totalRevenue = $business->invoices()
-            ->where('status','paid')
+        $totalRevenue = $invoices
+            ->where('computed_status','paid')
             ->sum('total_amount');
 
         // Revenue per bulan
@@ -34,16 +36,16 @@ class DashboardController extends Controller
             ->pluck('total','month');
 
         // Status Chart
-        $statusData = $business->invoices()
-            ->select('status', DB::raw('count(*) as total'))
-            ->groupBy('status')
-            ->pluck('total','status');
+        $statusData = [
+            'paid' => $invoices->where('computed_status','paid')->count(),
+            'unpaid' => $invoices->where('computed_status','unpaid')->count(),
+            'overdue' => $invoices->where('computed_status','overdue')->count(),
+        ];
 
         // Recent
-        $recentInvoices = $business->invoices()
-            ->latest()
-            ->take(5)
-            ->get();
+        $recentInvoices = $invoices
+            ->sortByDesc('created_at')
+            ->take(5);
 
         return view('user.dashboard', compact(
             'totalInvoices',

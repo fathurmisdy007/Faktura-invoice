@@ -22,19 +22,19 @@ class AuthenticatedSessionController extends Controller
     /**
      * Handle an incoming authentication request.
      */
-   public function store(LoginRequest $request)
+public function store(LoginRequest $request)
 {
     $request->authenticate();
 
     $request->session()->regenerate();
 
-    $user = auth()->user();
+    $user = $request->user();
 
     if ($user->role === 'admin') {
-        return redirect()->route('admin.dashboard');
+        return redirect()->intended(route('admin.dashboard'));
     }
 
-    return redirect()->route('app.dashboard');
+    return redirect()->intended(route('app.dashboard'));
 }
 
     /**
