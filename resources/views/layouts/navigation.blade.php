@@ -127,17 +127,17 @@
         </button>
 
         <div x-show="accountOpen" x-cloak @click.outside="accountOpen = false"
-            class="absolute left-3 right-3 bottom-16 rounded-2xl bg-[#2f2f31] text-white shadow-2xl border border-white/10 p-3 z-50"
+            class="absolute left-3 right-3 bottom-16 rounded-2xl bg-white dark:bg-[#2f2f31] text-gray-900 dark:text-white shadow-2xl border border-gray-200 dark:border-white/10 p-3 z-50"
             :class="sidebarCollapsed ? 'left-4 right-auto w-64' : ''">
-            <div class="pb-3 border-b border-white/15">
+            <div class="pb-3 border-b border-gray-200 dark:border-white/15">
                 <p class="text-sm font-semibold truncate">{{ Auth::user()->name }}</p>
-                <p class="text-xs text-gray-300 truncate">{{ Auth::user()->email }}</p>
+                <p class="text-xs text-gray-500 dark:text-gray-300 truncate">{{ Auth::user()->email }}</p>
             </div>
 
             <a href="#"
-                class="mt-2 w-full flex items-center justify-between rounded-lg px-2 py-2 text-sm text-gray-100 hover:bg-white/10 transition">
+                class="mt-2 w-full flex items-center justify-between rounded-lg px-2 py-2 text-sm text-gray-700 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-white/10 transition">
                 <span>Help</span>
-                <svg class="h-4 w-4 text-gray-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg class="h-4 w-4 text-gray-500 dark:text-gray-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                 </svg>
             </a>
@@ -145,7 +145,7 @@
             <form method="POST" action="{{ route('logout') }}" class="mt-1">
                 @csrf
                 <button type="submit"
-                    class="w-full flex items-center gap-2 rounded-lg px-2 py-2 text-sm text-red-300 hover:bg-white/10 hover:text-red-200 transition">
+                    class="w-full flex items-center gap-2 rounded-lg px-2 py-2 text-sm text-red-600 dark:text-red-300 hover:bg-gray-100 dark:hover:bg-white/10 hover:text-red-700 dark:hover:text-red-200 transition">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M10 3H5a2 2 0 00-2 2v14a2 2 0 002 2h5v-2H5V5h5V3zm4.293 4.293L15.586 9H9v2h6.586l-1.293 1.293 1.414 1.414L19.414 10l-3.707-3.707-1.414 1.414z"/>
                     </svg>
