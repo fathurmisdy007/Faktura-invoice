@@ -189,41 +189,55 @@
                             @endif
 
                             {{-- MARK AS PAID --}}
-                           @if($status !== 'paid' && $invoice->status !== 'draft')
-                            <div x-data="{ fileName: '' }" class="relative">
+                            @if($status !== 'paid' && $invoice->status !== 'draft')
+                            <div 
+                                x-data="{ 
+                                    fileName: '', 
+                                    loading: false 
+                                }"
+                                class="relative">
 
                                 <form method="POST"
                                     action="{{ route('app.invoices.markPaid', $invoice) }}"
                                     enctype="multipart/form-data"
-                                    class="js-mark-paid-form flex items-center gap-2">
+                                    class="js-mark-paid-form flex items-center gap-2"
+                                    @submit.prevent="handleSubmit">
+
                                     @csrf
 
-                                    <!-- Hidden Input -->
+                                    <!-- FILE INPUT -->
                                     <input type="file"
                                         name="payment_proof"
                                         id="file_{{ $invoice->id }}"
                                         class="hidden"
-                                        required
-                                        accept=".jpg,.jpeg,.png,.pdf"
-                                        @change="fileName = $event.target.files.length 
-                                                    ? $event.target.files[0].name 
-                                                    : ''">
+                                        accept="image/jpeg,image/png,application/pdf"
+                                        @change="
+                                            const file = $event.target.files[0];
+                                            fileName = file ? file.name : '';
+                                        ">
 
-                                    <!-- Custom Button -->
+                                    <!-- UPLOAD BUTTON -->
                                     <label for="file_{{ $invoice->id }}"
-                                        class="px-4 py-2 text-xs font-medium
-                                                bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200
-                                                rounded-lg cursor-pointer
-                                                hover:bg-gray-200 dark:hover:bg-gray-700 transition">
+                                        class="upload-label px-4 py-2 text-xs font-medium
+                                            bg-gray-100 dark:bg-gray-800 
+                                            text-gray-700 dark:text-gray-200
+                                            rounded-lg cursor-pointer
+                                            hover:bg-gray-200 dark:hover:bg-gray-700
+                                            transition truncate max-w-[150px]">
+
                                         <span x-text="fileName || 'Upload Proof'"></span>
                                     </label>
 
-                                    <!-- Confirm Button -->
+                                    <!-- SUBMIT BUTTON -->
                                     <button type="submit"
-                                            class="px-4 py-2 text-xs font-semibold rounded-lg
-                                                bg-gradient-to-r from-emerald-500 to-blue-600
-                                                text-white hover:opacity-90 transition">
-                                        Confirm
+                                        :disabled="loading"
+                                        class="px-4 py-2 text-xs font-semibold rounded-lg
+                                            bg-gradient-to-r from-emerald-500 to-blue-600
+                                            text-white hover:opacity-90 transition
+                                            disabled:opacity-50 disabled:cursor-not-allowed">
+
+                                        <span x-show="!loading">Confirm</span>
+                                        <span x-show="loading">Processing...</span>
                                     </button>
 
                                 </form>
@@ -285,32 +299,71 @@
 
 </div>
 <script src="//unpkg.com/alpinejs" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    const forms = document.querySelectorAll('.js-mark-paid-form');
+document.addEventListener('alpine:init', () => {
 
-    const showProofAlert = () => {
-        const oldToast = document.getElementById('proof-required-toast');
-        if (oldToast) oldToast.remove();
+    Alpine.data('handleSubmit', () => ({}));
 
-        const toast = document.createElement('div');
-        toast.id = 'proof-required-toast';
-        toast.className = 'fixed top-5 right-5 z-[9999] rounded-xl px-4 py-3 text-sm font-medium shadow-lg bg-red-600 text-white';
-        toast.textContent = 'Upload proof dulu sebelum Confirm.';
-        document.body.appendChild(toast);
+});
 
-        setTimeout(() => toast.remove(), 2200);
-    };
+document.addEventListener('submit', function (e) {
 
-    forms.forEach((form) => {
-        form.addEventListener('submit', function (e) {
-            const fileInput = form.querySelector('input[name="payment_proof"]');
-            if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
-                e.preventDefault();
-                showProofAlert();
-            }
+    const form = e.target.closest('.js-mark-paid-form');
+    if (!form) return;
+
+    e.preventDefault();
+
+    const fileInput = form.querySelector('input[name="payment_proof"]');
+    const alpineComponent = Alpine.$data(form.parentElement);
+
+    /* ===============================
+       VALIDASI FILE
+    =============================== */
+    if (!fileInput || fileInput.files.length === 0) {
+
+        Swal.fire({
+            icon: 'warning',
+            title: 'Oops...',
+            text: 'Isi Bukti Pembayaran Terlebih dahulu',
+            confirmButtonColor: '#10b981'
         });
+
+        return;
+    }
+
+    /* ===============================
+       CONFIRM MODAL
+    =============================== */
+    Swal.fire({
+        title: 'Yakin ingin menandai invoice ini?',
+        text: 'Status invoice akan berubah menjadi lunas.',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#10b981',
+        cancelButtonColor: '#ef4444',
+        confirmButtonText: 'Ya, Tandai Lunas',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+
+        if (result.isConfirmed) {
+
+            if (alpineComponent) {
+                alpineComponent.loading = true;
+            }
+
+            Swal.fire({
+                title: 'Memproses...',
+                allowOutsideClick: false,
+                didOpen: () => Swal.showLoading()
+            });
+
+            form.submit();
+        }
     });
+
 });
 </script>
 </div>

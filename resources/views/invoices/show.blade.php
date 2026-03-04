@@ -186,23 +186,32 @@
             </a>
 
             @if($invoice->computed_status !== 'paid' && $invoice->status !== 'draft')
-                <form method="POST"
-                    action="{{ route('app.invoices.markPaid', $invoice) }}"
-                    enctype="multipart/form-data"
-                    class="js-mark-paid-form flex items-center gap-2">
-                    @csrf
+                <div x-data="{ fileName: '' }" class="relative">
+                    <form method="POST"
+                        action="{{ route('app.invoices.markPaid', $invoice) }}"
+                        enctype="multipart/form-data"
+                        class="js-mark-paid-form flex items-center gap-2">
+                        @csrf
 
-                    <input type="file"
-                        name="payment_proof"
-                        class="text-xs border border-gray-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 rounded px-2 py-1"
-                        required
-                        accept=".jpg,.jpeg,.png,.pdf">
+                        <input type="file"
+                            name="payment_proof"
+                            id="show_file_{{ $invoice->id }}"
+                            class="hidden"
+                            required
+                            accept=".jpg,.jpeg,.png,.pdf"
+                            @change="fileName = $event.target.files.length ? $event.target.files[0].name : ''">
 
-                    <button type="submit"
-                        class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-medium transition">
-                        Mark Paid
-                    </button>
-                </form>
+                        <label for="show_file_{{ $invoice->id }}"
+                            class="px-4 py-2 text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 rounded-lg cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-700 transition">
+                            <span x-text="fileName || 'Upload Proof'"></span>
+                        </label>
+
+                        <button type="submit"
+                            class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-medium transition">
+                            Confirm
+                        </button>
+                    </form>
+                </div>
             @endif
 
         </div>
@@ -220,7 +229,7 @@
             const toast = document.createElement('div');
             toast.id = 'proof-required-toast';
             toast.className = 'fixed top-5 right-5 z-[9999] rounded-xl px-4 py-3 text-sm font-medium shadow-lg bg-red-600 text-white';
-            toast.textContent = 'Upload proof dulu sebelum Mark Paid.';
+            toast.textContent = 'Mohon Untuk Mengisi File tersebut';
             document.body.appendChild(toast);
 
             setTimeout(() => toast.remove(), 2200);

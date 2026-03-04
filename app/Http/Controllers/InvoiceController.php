@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Invoice;
 use App\Models\Customer;
 use App\Models\MessageTemplate;
+use App\Models\BankSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -36,64 +37,53 @@ class InvoiceController extends Controller
     |--------------------------------------------------------------------------
     */
 
- public function index(Request $request)
-{
-    $user = auth()->user();
+    public function index(Request $request)
+    {
+        $businessId = $this->businessId();
 
-    $baseQuery = Invoice::where('business_id', $user->business_id)
-        ->with('customer');
+        $query = Invoice::where('business_id', $businessId)
+            ->with('customer');
 
-    // 🔎 FILTER STATUS
-    if ($request->status) {
-        if ($request->status === 'overdue') {
-            $baseQuery->where('status', 'unpaid')
+        // Filter status
+        if ($request->filled('status')) {
+            if ($request->status === 'overdue') {
+                $query->where('status', 'unpaid')
                       ->where('due_date', '<', now());
-        } else {
-            $baseQuery->where('status', $request->status);
+            } else {
+                $query->where('status', $request->status);
+            }
         }
-    }
 
-    // 🔎 SEARCH
-    if ($request->search) {
-        $search = $request->search;
+        // Search
+        if ($request->filled('search')) {
+            $search = $request->search;
 
-        $baseQuery->where(function ($query) use ($search) {
-            $query->where('invoice_number', 'like', "%{$search}%")
-                  ->orWhereHas('customer', function ($q) use ($search) {
-                      $q->where('name', 'like', "%{$search}%");
+            $query->where(function ($q) use ($search) {
+                $q->where('invoice_number', 'like', "%{$search}%")
+                  ->orWhereHas('customer', function ($cq) use ($search) {
+                      $cq->where('name', 'like', "%{$search}%");
                   });
-        });
+            });
+        }
+
+        $invoices = $query->latest()->paginate(10)->withQueryString();
+
+        $statsQuery = Invoice::where('business_id', $businessId);
+
+        return view('invoices.index', [
+            'invoices'     => $invoices,
+            'totalCount'   => (clone $statsQuery)->count(),
+            'paidCount'    => (clone $statsQuery)->where('status', 'paid')->count(),
+            'overdueCount' => (clone $statsQuery)
+                                ->where('status', 'unpaid')
+                                ->where('due_date', '<', now())
+                                ->count(),
+            'revenue'      => (clone $statsQuery)
+                                ->where('status', 'paid')
+                                ->sum('total_amount'),
+        ]);
     }
 
-    $invoices = $baseQuery
-        ->latest()
-        ->paginate(10)
-        ->withQueryString();
-
-    // Stats tetap global
-    $statsQuery = Invoice::where('business_id', $user->business_id);
-
-    $totalCount = (clone $statsQuery)->count();
-
-    $paidCount = (clone $statsQuery)->where('status', 'paid')->count();
-
-    $overdueCount = (clone $statsQuery)
-        ->where('status', 'unpaid')
-        ->where('due_date', '<', now())
-        ->count();
-
-    $revenue = (clone $statsQuery)
-        ->where('status', 'paid')
-        ->sum('total_amount');
-
-    return view('invoices.index', compact(
-        'invoices',
-        'totalCount',
-        'paidCount',
-        'overdueCount',
-        'revenue'
-    ));
-}
     /*
     |--------------------------------------------------------------------------
     | Create
@@ -129,18 +119,13 @@ class InvoiceController extends Controller
 
         $businessId = $this->businessId();
 
-        $customer = Customer::where('business_id', $businessId)
-            ->findOrFail($validated['customer_id']);
+        DB::transaction(function () use ($validated, $businessId) {
 
-        DB::transaction(function () use ($validated, $businessId, $customer) {
-
-            // Generate invoice number (lebih aman)
             $lastNumber = Invoice::where('business_id', $businessId)
                 ->lockForUpdate()
                 ->max(DB::raw("CAST(SUBSTRING(invoice_number, 5) AS UNSIGNED)"));
 
             $nextNumber = ($lastNumber ?? 0) + 1;
-
             $invoiceNumber = 'INV-' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
 
             $total = collect($validated['items'])
@@ -148,7 +133,7 @@ class InvoiceController extends Controller
 
             $invoice = Invoice::create([
                 'business_id'   => $businessId,
-                'customer_id'   => $customer->id,
+                'customer_id'   => $validated['customer_id'],
                 'invoice_number'=> $invoiceNumber,
                 'issue_date'    => $validated['issue_date'],
                 'due_date'      => $validated['due_date'],
@@ -156,7 +141,6 @@ class InvoiceController extends Controller
                 'status'        => 'draft',
             ]);
 
-            // Bulk insert items (lebih cepat)
             $items = collect($validated['items'])->map(function ($item) use ($invoice) {
                 return [
                     'invoice_id' => $invoice->id,
@@ -172,8 +156,7 @@ class InvoiceController extends Controller
             DB::table('invoice_items')->insert($items);
         });
 
-        return redirect()
-            ->route('app.invoices.index')
+        return redirect()->route('app.invoices.index')
             ->with('success', 'Invoice berhasil dibuat.');
     }
 
@@ -186,7 +169,6 @@ class InvoiceController extends Controller
     public function show(Invoice $invoice)
     {
         $this->authorizeInvoice($invoice);
-
         $invoice->load('items', 'customer');
 
         return view('invoices.show', compact('invoice'));
@@ -194,7 +176,7 @@ class InvoiceController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | Send Invoice (draft → unpaid)
+    | Send
     |--------------------------------------------------------------------------
     */
 
@@ -217,107 +199,107 @@ class InvoiceController extends Controller
     |--------------------------------------------------------------------------
     */
 
-public function whatsapp(Invoice $invoice)
-{
-    $user = Auth::user();
+    public function whatsapp(Invoice $invoice)
+    {
+        $this->authorizeInvoice($invoice);
 
-    if ($invoice->business_id !== $user->business_id) {
-        abort(403);
+        $customer = $invoice->customer;
+
+        if (!$customer || !$customer->phone) {
+            abort(500, 'Nomor customer belum diisi.');
+        }
+
+        $template = MessageTemplate::where(
+            'business_id',
+            $this->businessId()
+        )->first();
+
+        if (!$template || empty($template->template)) {
+            return redirect()
+                ->route('app.settings.template.edit')
+                ->with('error', 'Silakan buat template pesan terlebih dahulu.');
+        }
+
+        $message = str_replace(
+            ['{customer}', '{invoice_number}', '{total}', '{due_date}'],
+            [
+                $customer->name,
+                $invoice->invoice_number,
+                number_format($invoice->total_amount, 0, ',', '.'),
+                Carbon::parse($invoice->due_date)->format('d M Y')
+            ],
+            $template->template
+        );
+
+        $phone = preg_replace('/[^0-9]/', '', $customer->phone);
+        if (substr($phone, 0, 1) === '0') {
+            $phone = '62' . substr($phone, 1);
+        }
+
+        return redirect()->away(
+            'https://wa.me/' . $phone . '?text=' . rawurlencode($message)
+        );
     }
 
-    $customer = $invoice->customer;
+    /*
+    |--------------------------------------------------------------------------
+    | Mark As Paid (Manual)
+    |--------------------------------------------------------------------------
+    */
 
-    if (!$customer || !$customer->phone) {
-        abort(500, 'Nomor customer belum diisi.');
+    public function markAsPaid(Invoice $invoice)
+    {
+        $this->authorizeInvoice($invoice);
+
+        if ($invoice->status === 'paid') {
+            return back()->with('success', 'Invoice sudah lunas.');
+        }
+
+        $invoice->update([
+            'status' => 'paid',
+            'paid_at' => now(),
+        ]);
+
+        return back()->with('success', 'Invoice berhasil ditandai lunas.');
     }
 
-    $template = \App\Models\MessageTemplate::where(
-        'business_id',
-        $user->business_id
-    )->first();
+    /*
+    |--------------------------------------------------------------------------
+    | Mark Paid With Upload
+    |--------------------------------------------------------------------------
+    */
 
-   if (!$template || empty($template->template)) {
-    return redirect()
-        ->route('app.settings.template.edit')
-        ->with('error', 'Silakan buat template pesan terlebih dahulu.');
-}
+    public function markPaid(Request $request, Invoice $invoice)
+    {
+        $this->authorizeInvoice($invoice);
 
-    $message = $template->template;
+        if ($invoice->status === 'paid') {
+            return back()->with('success', 'Invoice sudah lunas.');
+        }
 
-    $message = str_replace('{customer}', $customer->name, $message);
-    $message = str_replace('{invoice_number}', $invoice->invoice_number, $message);
-    $message = str_replace('{total}', number_format($invoice->total_amount, 0, ',', '.'), $message);
-    $message = str_replace('{due_date}', \Carbon\Carbon::parse($invoice->due_date)->format('d M Y'), $message);
+        $request->validate([
+            'payment_proof' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048',
+        ]);
 
-    $phone = preg_replace('/[^0-9]/', '', $customer->phone);
+        $bank = BankSetting::where(
+            'business_id',
+            $this->businessId()
+        )->first();
 
-    if (substr($phone, 0, 1) === '0') {
-        $phone = '62' . substr($phone, 1);
+        $path = $request->file('payment_proof')
+            ->store('payment_proofs', 'public');
+
+        $paymentMethod = $bank
+            ? "{$bank->bank_name} - {$bank->account_number} ({$bank->account_holder})"
+            : 'Manual payment';
+
+        $invoice->update([
+            'status' => 'paid',
+            'paid_at' => now(),
+            'payment_method' => $paymentMethod,
+            'payment_proof' => $path,
+        ]);
+
+        return back()->with('success', 'Invoice berhasil ditandai lunas.');
     }
-
-    $waUrl = 'https://wa.me/' . $phone . '?text=' . rawurlencode($message);
-
-    return redirect()->away($waUrl);
-}
-
-public function markAsPaid(Invoice $invoice)
-{
-    $user = auth()->user();
-
-    if ($invoice->business_id !== $user->business_id) {
-        abort(403);
-    }
-
-    if ($invoice->status === 'paid') {
-        return back();
-    }
-
-    $invoice->update([
-        'status' => 'paid',
-        'paid_at' => now(),
-    ]);
-
-    return redirect()->route('app.invoices.index')
-        ->with('success', 'Invoice berhasil ditandai sebagai lunas.');
-}
-
-public function markPaid(Request $request, Invoice $invoice)
-{
-    $user = auth()->user();
-
-    if ($invoice->business_id !== $user->business_id) {
-        abort(403);
-    }
-
-    if ($invoice->status === 'paid') {
-        return redirect()->back()
-            ->with('success', 'Invoice sudah berstatus lunas.');
-    }
-
-    $request->validate([
-        'payment_proof' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048',
-    ]);
-
-    $bank = \App\Models\BankSetting::where(
-        'business_id',
-        $user->business_id
-    )->first();
-
-    $path = $request->file('payment_proof')->store('payment_proofs', 'public');
-
-    $paymentMethod = $bank
-        ? $bank->bank_name . ' - ' . $bank->account_number . ' (' . $bank->account_holder . ')'
-        : 'Manual payment';
-
-    $invoice->update([
-        'status' => 'paid',
-        'paid_at' => now(),
-        'payment_method' => $paymentMethod,
-        'payment_proof' => $path,
-    ]);
-
-    return redirect()->back()
-        ->with('success', 'Invoice berhasil ditandai lunas.');
-}
-
 }
