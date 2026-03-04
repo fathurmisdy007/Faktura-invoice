@@ -28,21 +28,69 @@
     </div>
 
     <nav class="flex-1 px-3 py-4 space-y-1 text-sm overflow-y-auto">
-        @if (auth()->user()->role === 'admin')
-            <a href="{{ route('admin.dashboard') }}"
-               class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition hover:bg-gray-100 dark:hover:bg-gray-800"
-               :class="(sidebarCollapsed && !isMobile) ? 'justify-center' : ''"
-               x-bind:title="(sidebarCollapsed && !isMobile) ? 'Dashboard' : ''">
-                <span class="{{ request()->routeIs('admin.*') ? 'text-blue-600' : 'text-gray-500' }}">
-                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M3 11l9-8 9 8v10a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1V11z"/>
-                    </svg>
-                </span>
-                <span x-show="!sidebarCollapsed || isMobile" x-cloak
-                    class="{{ request()->routeIs('admin.*') ? 'text-blue-600 font-semibold' : 'text-gray-700 dark:text-gray-200' }}">
-                    Dashboard
-                </span>
-            </a>
+      @if (auth()->user()->role === 'admin')
+
+<a href="{{ route('admin.dashboard') }}"
+   class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition hover:bg-gray-100 dark:hover:bg-gray-800"
+   :class="(sidebarCollapsed && !isMobile) ? 'justify-center' : ''"
+   x-bind:title="(sidebarCollapsed && !isMobile) ? 'Dashboard' : ''">
+    <span class="{{ request()->routeIs('admin.dashboard') ? 'text-blue-600' : 'text-gray-500' }}">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3 11l9-8 9 8v10a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1V11z"/>
+        </svg>
+    </span>
+    <span x-show="!sidebarCollapsed || isMobile" x-cloak
+        class="{{ request()->routeIs('admin.dashboard') ? 'text-blue-600 font-semibold' : 'text-gray-700 dark:text-gray-200' }}">
+        Dashboard
+    </span>
+</a>
+
+<a href="{{ route('admin.businesses.index') }}"
+   class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition hover:bg-gray-100 dark:hover:bg-gray-800"
+   :class="(sidebarCollapsed && !isMobile) ? 'justify-center' : ''"
+   x-bind:title="(sidebarCollapsed && !isMobile) ? 'Businesses' : ''">
+    <span class="text-gray-500">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3 21h18v-2H3v2zM5 3h14v14H5V3z"/>
+        </svg>
+    </span>
+    <span x-show="!sidebarCollapsed || isMobile" x-cloak
+        class="text-gray-700 dark:text-gray-200">
+        Businesses
+    </span>
+</a>
+
+<a href="{{ route('admin.users.index') }}"
+   class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition hover:bg-gray-100 dark:hover:bg-gray-800"
+   :class="(sidebarCollapsed && !isMobile) ? 'justify-center' : ''"
+   x-bind:title="(sidebarCollapsed && !isMobile) ? 'Users' : ''">
+    <span class="text-gray-500">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M16 11a4 4 0 10-4-4 4 4 0 004 4zm-8 2a4 4 0 10-4-4 4 4 0 004 4zm0 2c-3.314 0-6 1.79-6 4v1h12v-1c0-2.21-2.686-4-6-4z"/>
+        </svg>
+    </span>
+    <span x-show="!sidebarCollapsed || isMobile" x-cloak
+        class="text-gray-700 dark:text-gray-200">
+        Users
+    </span>
+</a>
+
+<a href="{{ route('admin.settings.whatsapp') }}"
+   class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition hover:bg-gray-100 dark:hover:bg-gray-800"
+   :class="(sidebarCollapsed && !isMobile) ? 'justify-center' : ''"
+   x-bind:title="(sidebarCollapsed && !isMobile) ? 'WhatsApp API' : ''">
+    <span class="text-gray-500">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20.52 3.48A11.86 11.86 0 0012.01 0C5.38 0 .01 5.38 0 12a11.94 11.94 0 001.66 6.03L0 24l6.17-1.61A11.93 11.93 0 0012 24c6.63 0 12-5.38 12-12 0-3.2-1.25-6.2-3.48-8.52z"/>
+        </svg>
+    </span>
+    <span x-show="!sidebarCollapsed || isMobile" x-cloak
+        class="text-gray-700 dark:text-gray-200">
+        WhatsApp API
+    </span>
+</a>
+
+
         @else
             <a href="{{ route('app.dashboard') }}"
                class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('app.dashboard') ? 'bg-blue-50 dark:bg-blue-900/30' : 'hover:bg-gray-100 dark:hover:bg-gray-800' }}"

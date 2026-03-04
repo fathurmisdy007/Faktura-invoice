@@ -9,6 +9,9 @@ use App\Http\Controllers\BankSettingController;
 use App\Http\Controllers\MessageTemplateController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\User\DashboardController;
+use App\Http\Controllers\Admin\SystemSettingController;
+use App\Http\Controllers\Admin\AdminBusinessController;
+use App\Http\Controllers\Admin\AdminUserController;
 
 /*
 |--------------------------------------------------------------------------
@@ -91,6 +94,19 @@ Route::middleware(['auth', 'admin'])
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])
             ->name('dashboard');
 
+            Route::get('/settings/whatsapp', [SystemSettingController::class,'edit'])
+    ->name('settings.whatsapp');
+
+Route::put('/settings/whatsapp', [SystemSettingController::class,'update'])
+    ->name('settings.whatsapp.update');
+
+    Route::get('/businesses', [AdminBusinessController::class, 'index'])
+    ->name('businesses.index');
+
+    Route::get('/users', [AdminUserController::class, 'index'])
+    ->name('users.index');
+
+    
 
     });
 

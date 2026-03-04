@@ -10,6 +10,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use App\Models\SystemSetting;
+use Illuminate\Support\Facades\Http;
 
 class InvoiceController extends Controller
 {
@@ -199,47 +201,81 @@ class InvoiceController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function whatsapp(Invoice $invoice)
-    {
-        $this->authorizeInvoice($invoice);
+public function whatsapp(Invoice $invoice)
+{
+    $this->authorizeInvoice($invoice);
 
-        $customer = $invoice->customer;
+    $customer = $invoice->customer;
 
-        if (!$customer || !$customer->phone) {
-            abort(500, 'Nomor customer belum diisi.');
-        }
+    if (!$customer || !$customer->phone) {
+        abort(500, 'Nomor customer belum diisi.');
+    }
 
-        $template = MessageTemplate::where(
-            'business_id',
-            $this->businessId()
-        )->first();
+    $template = MessageTemplate::where(
+        'business_id',
+        $this->businessId()
+    )->first();
 
-        if (!$template || empty($template->template)) {
-            return redirect()
-                ->route('app.settings.template.edit')
-                ->with('error', 'Silakan buat template pesan terlebih dahulu.');
-        }
+    if (!$template || empty($template->template)) {
+        return redirect()
+            ->route('app.settings.template.edit')
+            ->with('error', 'Silakan buat template pesan terlebih dahulu.');
+    }
 
-        $message = str_replace(
-            ['{customer}', '{invoice_number}', '{total}', '{due_date}'],
-            [
-                $customer->name,
-                $invoice->invoice_number,
-                number_format($invoice->total_amount, 0, ',', '.'),
-                Carbon::parse($invoice->due_date)->format('d M Y')
-            ],
-            $template->template
-        );
+    $message = str_replace(
+        ['{customer}', '{invoice_number}', '{total}', '{due_date}'],
+        [
+            $customer->name,
+            $invoice->invoice_number,
+            number_format($invoice->total_amount, 0, ',', '.'),
+            Carbon::parse($invoice->due_date)->format('d M Y')
+        ],
+        $template->template
+    );
 
-        $phone = preg_replace('/[^0-9]/', '', $customer->phone);
-        if (substr($phone, 0, 1) === '0') {
-            $phone = '62' . substr($phone, 1);
-        }
+    $phone = preg_replace('/[^0-9]/', '', $customer->phone);
+
+    if (substr($phone, 0, 1) === '0') {
+        $phone = '62' . substr($phone, 1);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Ambil setting WhatsApp API dari admin
+    |--------------------------------------------------------------------------
+    */
+
+    $setting = SystemSetting::first();
+
+    /*
+    |--------------------------------------------------------------------------
+    | MODE 1 — Manual (jika API belum diisi)
+    |--------------------------------------------------------------------------
+    */
+
+    if (!$setting || !$setting->wa_api_url) {
 
         return redirect()->away(
             'https://wa.me/' . $phone . '?text=' . rawurlencode($message)
         );
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | MODE 2 — Kirim via API WhatsApp
+    |--------------------------------------------------------------------------
+    */
+
+    Http::withHeaders([
+        'Authorization' => $setting->wa_api_key
+    ])->post($setting->wa_api_url, [
+        'target' => $phone,
+        'message' => $message,
+        'sender' => $setting->wa_sender
+    ]);
+
+    return back()->with('success', 'Pesan WhatsApp berhasil dikirim.');
+}
 
     /*
     |--------------------------------------------------------------------------
