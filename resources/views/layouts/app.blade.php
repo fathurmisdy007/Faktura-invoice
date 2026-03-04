@@ -53,8 +53,14 @@
 
 <div x-data="{
         open: false,
+        isMobile: window.innerWidth < 640,
         darkMode: localStorage.getItem('theme') === 'dark',
         sidebarCollapsed: localStorage.getItem('sidebarCollapsed') === '1',
+        init() {
+            window.addEventListener('resize', () => {
+                this.isMobile = window.innerWidth < 640;
+            });
+        },
         toggleTheme() {
             this.darkMode = !this.darkMode;
             localStorage.setItem('theme', this.darkMode ? 'dark' : 'light');
@@ -69,8 +75,8 @@
 
     @include('layouts.navigation')
 
-    <div class="flex-1 flex flex-col min-w-0 h-screen">
-        <header class="h-16 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between px-4 sm:px-6">
+    <div class="flex-1 flex flex-col min-w-0 h-screen bg-white dark:bg-gray-900 overflow-hidden">
+        <header class="h-16 bg-white dark:bg-gray-900 flex items-center justify-between px-4 sm:px-6">
             <div class="flex items-center gap-3">
                 <button @click="open = !open"
                     class="sm:hidden text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400"
