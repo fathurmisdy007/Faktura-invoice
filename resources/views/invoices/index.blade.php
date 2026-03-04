@@ -195,7 +195,7 @@
                                 <form method="POST"
                                     action="{{ route('app.invoices.markPaid', $invoice) }}"
                                     enctype="multipart/form-data"
-                                    class="flex items-center gap-2">
+                                    class="js-mark-paid-form flex items-center gap-2">
                                     @csrf
 
                                     <!-- Hidden Input -->
@@ -203,6 +203,7 @@
                                         name="payment_proof"
                                         id="file_{{ $invoice->id }}"
                                         class="hidden"
+                                        required
                                         accept=".jpg,.jpeg,.png,.pdf"
                                         @change="fileName = $event.target.files.length 
                                                     ? $event.target.files[0].name 
@@ -284,6 +285,34 @@
 
 </div>
 <script src="//unpkg.com/alpinejs" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const forms = document.querySelectorAll('.js-mark-paid-form');
+
+    const showProofAlert = () => {
+        const oldToast = document.getElementById('proof-required-toast');
+        if (oldToast) oldToast.remove();
+
+        const toast = document.createElement('div');
+        toast.id = 'proof-required-toast';
+        toast.className = 'fixed top-5 right-5 z-[9999] rounded-xl px-4 py-3 text-sm font-medium shadow-lg bg-red-600 text-white';
+        toast.textContent = 'Upload proof dulu sebelum Confirm.';
+        document.body.appendChild(toast);
+
+        setTimeout(() => toast.remove(), 2200);
+    };
+
+    forms.forEach((form) => {
+        form.addEventListener('submit', function (e) {
+            const fileInput = form.querySelector('input[name="payment_proof"]');
+            if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+                e.preventDefault();
+                showProofAlert();
+            }
+        });
+    });
+});
+</script>
 </div>
 
 </x-app-layout>

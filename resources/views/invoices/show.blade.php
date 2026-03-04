@@ -189,12 +189,13 @@
                 <form method="POST"
                     action="{{ route('app.invoices.markPaid', $invoice) }}"
                     enctype="multipart/form-data"
-                    class="flex items-center gap-2">
+                    class="js-mark-paid-form flex items-center gap-2">
                     @csrf
 
                     <input type="file"
                         name="payment_proof"
                         class="text-xs border border-gray-300 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 rounded px-2 py-1"
+                        required
                         accept=".jpg,.jpeg,.png,.pdf">
 
                     <button type="submit"
@@ -207,4 +208,33 @@
         </div>
 
     </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const forms = document.querySelectorAll('.js-mark-paid-form');
+
+        const showProofAlert = () => {
+            const oldToast = document.getElementById('proof-required-toast');
+            if (oldToast) oldToast.remove();
+
+            const toast = document.createElement('div');
+            toast.id = 'proof-required-toast';
+            toast.className = 'fixed top-5 right-5 z-[9999] rounded-xl px-4 py-3 text-sm font-medium shadow-lg bg-red-600 text-white';
+            toast.textContent = 'Upload proof dulu sebelum Mark Paid.';
+            document.body.appendChild(toast);
+
+            setTimeout(() => toast.remove(), 2200);
+        };
+
+        forms.forEach((form) => {
+            form.addEventListener('submit', function (e) {
+                const fileInput = form.querySelector('input[name="payment_proof"]');
+                if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+                    e.preventDefault();
+                    showProofAlert();
+                }
+            });
+        });
+    });
+    </script>
 </x-app-layout>

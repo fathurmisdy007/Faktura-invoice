@@ -295,7 +295,7 @@ public function markPaid(Request $request, Invoice $invoice)
     }
 
     $request->validate([
-        'payment_proof' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',
+        'payment_proof' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048',
     ]);
 
     $bank = \App\Models\BankSetting::where(
@@ -303,9 +303,7 @@ public function markPaid(Request $request, Invoice $invoice)
         $user->business_id
     )->first();
 
-    $path = $request->hasFile('payment_proof')
-        ? $request->file('payment_proof')->store('payment_proofs', 'public')
-        : null;
+    $path = $request->file('payment_proof')->store('payment_proofs', 'public');
 
     $paymentMethod = $bank
         ? $bank->bank_name . ' - ' . $bank->account_number . ' (' . $bank->account_holder . ')'
@@ -315,7 +313,7 @@ public function markPaid(Request $request, Invoice $invoice)
         'status' => 'paid',
         'paid_at' => now(),
         'payment_method' => $paymentMethod,
-        'payment_proof' => $path ?? $invoice->payment_proof,
+        'payment_proof' => $path,
     ]);
 
     return redirect()->back()
