@@ -12,12 +12,6 @@
     </p>
 </div>
 
-@if (session('success'))
-    <div class="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-700 dark:text-green-300 px-6 py-4 rounded-2xl text-sm">
-        {{ session('success') }}
-    </div>
-@endif
-
 <form method="POST" action="{{ route('app.settings.template.update') }}" class="space-y-8">
 @csrf
 @method('PUT')
