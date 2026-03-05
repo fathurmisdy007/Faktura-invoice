@@ -12,7 +12,12 @@
         <a href="{{ auth()->user()->role === 'admin' ? route('admin.dashboard') : route('app.dashboard') }}"
             class="flex items-center gap-2 overflow-hidden">
             <img x-show="sidebarCollapsed && !isMobile" x-cloak src="{{ asset('images/fakturaicon.png') }}" class="h-8 w-8" alt="FAKTURA Icon">
-            <img x-show="!sidebarCollapsed || isMobile" x-cloak src="{{ asset('images/nav.png') }}" class="h-9 w-auto" alt="FAKTURA Logo">
+            <span x-show="(!sidebarCollapsed || isMobile) && !darkMode" x-cloak class="text-lg font-bold tracking-wide text-gray-900 dark:text-white">
+                FAKTURA
+            </span>
+            <span x-show="(!sidebarCollapsed || isMobile) && darkMode" x-cloak class="text-lg font-bold tracking-wide text-white">
+                FAKTURA
+            </span>
         </a>
 
         <button @click="toggleSidebar()"
