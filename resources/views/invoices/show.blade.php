@@ -171,13 +171,6 @@
 </div>
 @endif
 
-        {{-- ACTION BUTTONS --}}
-        <div class="mt-6 flex flex-wrap gap-3">
-            <a href="{{ route('app.invoices.whatsapp', $invoice) }}"
-               class="px-5 py-2 bg-green-600 hover:bg-green-700 text-white rounded-xl text-sm font-medium transition">
-                Kirim via WhatsApp
-            </a>
-        </div>
 
     </div>
 </x-app-layout>
