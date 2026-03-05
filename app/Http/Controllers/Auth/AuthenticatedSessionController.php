@@ -31,10 +31,10 @@ public function store(LoginRequest $request)
     $user = $request->user();
 
     if ($user->role === 'admin') {
-        return redirect()->intended(route('admin.dashboard'));
+        return redirect()->route('admin.dashboard');
     }
 
-    return redirect()->intended(route('app.dashboard'));
+    return redirect()->route('app.dashboard');
 }
 
     /**

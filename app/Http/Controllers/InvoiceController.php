@@ -222,13 +222,41 @@ public function whatsapp(Invoice $invoice)
             ->with('error', 'Silakan buat template pesan terlebih dahulu.');
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Ambil bank setting
+    |--------------------------------------------------------------------------
+    */
+
+    $bank = BankSetting::where(
+        'business_id',
+        $this->businessId()
+    )->first();
+
+    /*
+    |--------------------------------------------------------------------------
+    | Ganti semua variable template
+    |--------------------------------------------------------------------------
+    */
+
     $message = str_replace(
-        ['{customer}', '{invoice_number}', '{total}', '{due_date}'],
+        [
+            '{customer_name}',
+            '{invoice_number}',
+            '{total_amount}',
+            '{due_date}',
+            '{bank_name}',
+            '{account_number}',
+            '{account_holder}'
+        ],
         [
             $customer->name,
             $invoice->invoice_number,
             number_format($invoice->total_amount, 0, ',', '.'),
-            Carbon::parse($invoice->due_date)->format('d M Y')
+            Carbon::parse($invoice->due_date)->format('d M Y'),
+            $bank->bank_name ?? '-',
+            $bank->account_number ?? '-',
+            $bank->account_holder ?? '-'
         ],
         $template->template
     );
@@ -276,7 +304,6 @@ public function whatsapp(Invoice $invoice)
 
     return back()->with('success', 'Pesan WhatsApp berhasil dikirim.');
 }
-
     /*
     |--------------------------------------------------------------------------
     | Mark As Paid (Manual)
