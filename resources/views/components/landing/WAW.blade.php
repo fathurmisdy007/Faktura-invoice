@@ -5,8 +5,9 @@
 <title>Secret Page</title>
 
 <style>
+
 body{
-    font-family: Arial, sans-serif;
+    font-family:Arial, sans-serif;
     background:#0f172a;
     color:white;
     display:flex;
@@ -16,12 +17,11 @@ body{
     height:100vh;
 }
 
-/* TIC TAC TOE */
 .board{
     display:grid;
     grid-template-columns:repeat(3,100px);
     gap:10px;
-    margin-bottom:30px;
+    margin-top:20px;
 }
 
 .cell{
@@ -34,16 +34,15 @@ body{
     font-size:60px;
     cursor:pointer;
     border-radius:10px;
-    transition:0.2s;
 }
 
 .cell:hover{
     background:#334155;
 }
 
-/* ANIMASI */
+/* animasi X O */
 .mark{
-    animation:pop .3s ease;
+    animation:pop .25s ease;
 }
 
 @keyframes pop{
@@ -52,36 +51,46 @@ body{
     100%{transform:scale(1)}
 }
 
-/* REDEEM */
-.redeem-box{
+.controls{
     margin-top:20px;
-    text-align:center;
-}
-
-input{
-    padding:10px;
-    border:none;
-    border-radius:6px;
-    margin-right:10px;
 }
 
 button{
-    padding:10px 15px;
+    padding:8px 15px;
+    margin:5px;
     border:none;
     border-radius:6px;
-    background:#38bdf8;
-    color:black;
     cursor:pointer;
 }
 
-button:hover{
-    background:#0ea5e9;
+.easy{
+background:#22c55e;
+}
+
+.hard{
+background:#ef4444;
+}
+
+.reset{
+background:#38bdf8;
+}
+
+.redeem-box{
+margin-top:30px;
+text-align:center;
+}
+
+input{
+padding:8px;
+border-radius:6px;
+border:none;
 }
 
 .error{
-    margin-top:10px;
-    color:#f87171;
+margin-top:10px;
+color:#f87171;
 }
+
 </style>
 </head>
 
@@ -89,101 +98,244 @@ button:hover{
 
 <h2>🎮 Secret TicTacToe</h2>
 
+<div class="controls">
+
+<button class="easy" onclick="setMode('easy')">Easy AI</button>
+<button class="hard" onclick="setMode('hard')">Hard AI</button>
+<button class="reset" onclick="resetGame()">Reset</button>
+
+</div>
+
+<h3 id="status">Choose Difficulty</h3>
+
 <div class="board" id="board"></div>
 
-<h3 id="status">Player X Turn</h3>
 
 <div class="redeem-box">
 
 <h3>🎟 Redeem Code</h3>
 
-<input type="text" id="redeem" placeholder="Enter secret code">
+<input id="redeem" placeholder="Enter code">
 
 <button onclick="redeem()">Redeem</button>
 
-<div class="error" id="error"></div>
+<div id="error" class="error"></div>
 
 </div>
 
 
 <script>
 
-let board = ["","","","","","","","",""];
-let current = "X";
-let gameOver = false;
+let board=["","","","","","","","",""];
+let player="X";
+let ai="O";
+let difficulty=null;
+let gameOver=false;
 
-const boardEl = document.getElementById("board");
-const status = document.getElementById("status");
+const boardEl=document.getElementById("board");
+const status=document.getElementById("status");
 
 function render(){
 
-    boardEl.innerHTML="";
+boardEl.innerHTML="";
 
-    board.forEach((cell,i)=>{
+board.forEach((cell,i)=>{
 
-        const div=document.createElement("div");
-        div.className="cell";
-        div.onclick=()=>play(i);
+const div=document.createElement("div");
+div.className="cell";
 
-        if(cell!=""){
-            const span=document.createElement("span");
-            span.className="mark";
-            span.innerText=cell;
-            div.appendChild(span);
-        }
+div.onclick=()=>playerMove(i);
 
-        boardEl.appendChild(div);
-    });
+if(cell!=""){
+const span=document.createElement("span");
+span.className="mark";
+span.innerText=cell;
+div.appendChild(span);
 }
 
-function play(i){
+boardEl.appendChild(div);
 
-    if(board[i]!=="" || gameOver) return;
-
-    board[i]=current;
-
-    if(checkWin()){
-        status.innerText="Player "+current+" Wins!";
-        gameOver=true;
-    }else if(board.every(c=>c!="")){
-        status.innerText="Draw!";
-        gameOver=true;
-    }else{
-        current=current==="X"?"O":"X";
-        status.innerText="Player "+current+" Turn";
-    }
-
-    render();
-}
-
-function checkWin(){
-
-const wins=[
-[0,1,2],
-[3,4,5],
-[6,7,8],
-[0,3,6],
-[1,4,7],
-[2,5,8],
-[0,4,8],
-[2,4,6]
-];
-
-return wins.some(([a,b,c])=>{
-return board[a] && board[a]==board[b] && board[a]==board[c];
 });
 
 }
 
+function setMode(mode){
+
+difficulty=mode;
+status.innerText="Mode: "+mode.toUpperCase()+" | Your Turn";
+
+resetGame();
+
+}
+
+function resetGame(){
+
+board=["","","","","","","","",""];
+gameOver=false;
+
+if(difficulty){
+status.innerText="Mode: "+difficulty.toUpperCase()+" | Your Turn";
+}
+
 render();
 
+}
 
-/* REDEEM SYSTEM */
+function playerMove(i){
+
+if(gameOver || board[i]!="" || !difficulty) return;
+
+board[i]=player;
+
+if(checkWinner(board,player)){
+status.innerText="You Win!";
+gameOver=true;
+render();
+return;
+}
+
+if(boardFull()){
+status.innerText="Draw";
+gameOver=true;
+render();
+return;
+}
+
+aiMove();
+
+render();
+
+}
+
+function aiMove(){
+
+let move;
+
+if(difficulty==="easy"){
+
+let empty=board
+.map((v,i)=>v==""?i:null)
+.filter(v=>v!=null);
+
+move=empty[Math.floor(Math.random()*empty.length)];
+
+}else{
+
+move=minimax(board,ai).index;
+
+}
+
+board[move]=ai;
+
+if(checkWinner(board,ai)){
+status.innerText="AI Wins";
+gameOver=true;
+}
+
+}
+
+function boardFull(){
+return board.every(c=>c!="");
+}
+
+function checkWinner(b,p){
+
+const wins=[
+[0,1,2],[3,4,5],[6,7,8],
+[0,3,6],[1,4,7],[2,5,8],
+[0,4,8],[2,4,6]
+];
+
+return wins.some(([a,b2,c])=>b[a]==p&&b[b2]==p&&b[c]==p);
+
+}
+
+
+/* HARD AI - MINIMAX */
+
+function minimax(newBoard,playerTurn){
+
+let avail=newBoard
+.map((v,i)=>v==""?i:null)
+.filter(v=>v!=null);
+
+if(checkWinner(newBoard,player)) return {score:-10};
+if(checkWinner(newBoard,ai)) return {score:10};
+if(avail.length===0) return {score:0};
+
+let moves=[];
+
+for(let i=0;i<avail.length;i++){
+
+let move={};
+
+move.index=avail[i];
+
+newBoard[avail[i]]=playerTurn;
+
+if(playerTurn==ai){
+
+let result=minimax(newBoard,player);
+move.score=result.score;
+
+}else{
+
+let result=minimax(newBoard,ai);
+move.score=result.score;
+
+}
+
+newBoard[avail[i]]="";
+
+moves.push(move);
+
+}
+
+let bestMove;
+
+if(playerTurn===ai){
+
+let bestScore=-9999;
+
+for(let i=0;i<moves.length;i++){
+
+if(moves[i].score>bestScore){
+
+bestScore=moves[i].score;
+bestMove=i;
+
+}
+
+}
+
+}else{
+
+let bestScore=9999;
+
+for(let i=0;i<moves.length;i++){
+
+if(moves[i].score<bestScore){
+
+bestScore=moves[i].score;
+bestMove=i;
+
+}
+
+}
+
+}
+
+return moves[bestMove];
+
+}
+
+
+/* REDEEM CODE */
 
 function redeem(){
 
-const code = document.getElementById("redeem").value.trim().toUpperCase();
-const error = document.getElementById("error");
+const code=document.getElementById("redeem").value.trim().toUpperCase();
+const error=document.getElementById("error");
 
 if(code==="GODISONE"){
 
@@ -202,6 +354,8 @@ return;
 error.innerText="Invalid Redeem Code";
 
 }
+
+render();
 
 </script>
 
