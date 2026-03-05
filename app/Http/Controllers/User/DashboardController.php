@@ -35,12 +35,22 @@ class DashboardController extends Controller
             ->where('status', 'paid')
             ->count();
 
+        // Unpaid aktif: belum jatuh tempo
         $unpaidInvoices = $business->invoices()
-            ->where('status', 'unpaid')
+            ->where(function ($query) {
+                $query->whereIn('status', ['unpaid', 'sent'])
+                    ->whereDate('due_date', '>=', now()->toDateString());
+            })
             ->count();
 
+        // Overdue: lewat jatuh tempo walau status masih unpaid/sent, atau status explicit overdue
         $overdueInvoices = $business->invoices()
-            ->where('status', 'overdue')
+            ->where(function ($query) {
+                $query->where(function ($subQuery) {
+                    $subQuery->whereIn('status', ['unpaid', 'sent'])
+                        ->whereDate('due_date', '<', now()->toDateString());
+                })->orWhere('status', 'overdue');
+            })
             ->count();
 
         $totalRevenue = $business->invoices()

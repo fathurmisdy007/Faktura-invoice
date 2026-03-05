@@ -173,81 +173,11 @@
 
         {{-- ACTION BUTTONS --}}
         <div class="mt-6 flex flex-wrap gap-3">
-
-            @if($invoice->status === 'draft')
-                <form action="{{ route('app.invoices.send', $invoice) }}" method="POST">
-                    @csrf
-                    @method('PATCH')
-                    <button class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-medium transition">
-                        Kirim Invoice
-                    </button>
-                </form>
-            @endif
-
             <a href="{{ route('app.invoices.whatsapp', $invoice) }}"
                class="px-5 py-2 bg-green-600 hover:bg-green-700 text-white rounded-xl text-sm font-medium transition">
                 Kirim via WhatsApp
             </a>
-
-            @if($invoice->computed_status !== 'paid' && $invoice->status !== 'draft')
-                <div x-data="{ fileName: '' }" class="relative">
-                    <form method="POST"
-                        action="{{ route('app.invoices.markPaid', $invoice) }}"
-                        enctype="multipart/form-data"
-                        class="js-mark-paid-form flex items-center gap-2">
-                        @csrf
-
-                        <input type="file"
-                            name="payment_proof"
-                            id="show_file_{{ $invoice->id }}"
-                            class="hidden"
-                            required
-                            accept=".jpg,.jpeg,.png,.pdf"
-                            @change="fileName = $event.target.files.length ? $event.target.files[0].name : ''">
-
-                        <label for="show_file_{{ $invoice->id }}"
-                            class="px-4 py-2 text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 rounded-lg cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-700 transition">
-                            <span x-text="fileName || 'Upload Proof'"></span>
-                        </label>
-
-                        <button type="submit"
-                            class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-medium transition">
-                            Confirm
-                        </button>
-                    </form>
-                </div>
-            @endif
-
         </div>
 
     </div>
-
-    <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const forms = document.querySelectorAll('.js-mark-paid-form');
-
-        const showProofAlert = () => {
-            const oldToast = document.getElementById('proof-required-toast');
-            if (oldToast) oldToast.remove();
-
-            const toast = document.createElement('div');
-            toast.id = 'proof-required-toast';
-            toast.className = 'fixed top-5 right-5 z-[9999] rounded-xl px-4 py-3 text-sm font-medium shadow-lg bg-red-600 text-white';
-            toast.textContent = 'Mohon Untuk Mengisi File tersebut';
-            document.body.appendChild(toast);
-
-            setTimeout(() => toast.remove(), 2200);
-        };
-
-        forms.forEach((form) => {
-            form.addEventListener('submit', function (e) {
-                const fileInput = form.querySelector('input[name="payment_proof"]');
-                if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
-                    e.preventDefault();
-                    showProofAlert();
-                }
-            });
-        });
-    });
-    </script>
 </x-app-layout>
