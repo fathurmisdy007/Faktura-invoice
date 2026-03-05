@@ -17,6 +17,10 @@ justify-content:center;
 height:100vh;
 }
 
+h2{
+margin-bottom:5px;
+}
+
 .board{
 display:grid;
 grid-template-columns:repeat(3,110px);
@@ -48,14 +52,20 @@ animation:pop 0.25s ease;
 
 @keyframes pop{
 
-0%{transform:scale(0.2);opacity:0;}
-70%{transform:scale(1.3);}
-100%{transform:scale(1);opacity:1;}
-
+0%{
+transform:scale(0.2);
+opacity:0;
 }
 
-.win{
-box-shadow:0 0 20px #22c55e;
+70%{
+transform:scale(1.3);
+}
+
+100%{
+transform:scale(1);
+opacity:1;
+}
+
 }
 
 button{
@@ -66,17 +76,17 @@ background:#22c55e;
 color:white;
 border-radius:8px;
 cursor:pointer;
+font-size:15px;
 }
 
-input{
-margin-top:20px;
-padding:8px;
+select{
+margin-top:10px;
+padding:6px;
 border-radius:6px;
-border:none;
 }
 
 #status{
-margin-top:10px;
+margin-top:5px;
 font-size:18px;
 }
 
@@ -87,7 +97,14 @@ font-size:18px;
 
 <h2>Developer Secret Arena</h2>
 
-<div id="status">Your Turn (X)</div>
+<select id="difficulty">
+<option value="easy">AI Easy</option>
+<option value="hard">AI Hard</option>
+</select>
+
+<div id="status">
+Your Turn (X)
+</div>
 
 <div class="board">
 
@@ -106,11 +123,6 @@ font-size:18px;
 </div>
 
 <button onclick="restart()">Restart</button>
-
-<br>
-
-<input type="text" id="redeem" placeholder="Enter redeem code">
-<button onclick="redeem()">Redeem</button>
 
 <script>
 
@@ -134,10 +146,10 @@ function playerMove(i){
 if(board[i]!=="" || !gameActive) return
 
 board[i]=human
+
 cells[i].innerHTML="<span>X</span>"
 
 if(checkWinner(board,human)){
-highlightWinner(human)
 endGame("You Win 🎉")
 return
 }
@@ -153,26 +165,106 @@ setTimeout(aiMove,300)
 
 function aiMove(){
 
+let difficulty=document.getElementById("difficulty").value
+
+let move
+
+if(difficulty==="easy"){
+
 let empty=[]
 
 for(let i=0;i<9;i++){
 if(board[i]=="") empty.push(i)
 }
 
-let move=empty[Math.floor(Math.random()*empty.length)]
+move=empty[Math.floor(Math.random()*empty.length)]
+
+}else{
+
+let bestScore=-Infinity
+
+for(let i=0;i<9;i++){
+
+if(board[i]==""){
+
+board[i]=ai
+
+let score=minimax(board,0,false)
+
+board[i]=""
+
+if(score>bestScore){
+bestScore=score
+move=i
+}
+
+}
+
+}
+
+}
 
 board[move]=ai
 
 cells[move].innerHTML="<span>O</span>"
 
 if(checkWinner(board,ai)){
-highlightWinner(ai)
 endGame("AI Wins 🤖")
 return
 }
 
 if(isDraw()){
 endGame("Draw")
+}
+
+}
+
+function minimax(board,depth,isMax){
+
+if(checkWinner(board,ai)) return 10-depth
+if(checkWinner(board,human)) return depth-10
+if(!board.includes("")) return 0
+
+if(isMax){
+
+let best=-Infinity
+
+for(let i=0;i<9;i++){
+
+if(board[i]==""){
+
+board[i]=ai
+let score=minimax(board,depth+1,false)
+board[i]=""
+
+best=Math.max(score,best)
+
+}
+
+}
+
+return best
+
+}else{
+
+let best=Infinity
+
+for(let i=0;i<9;i++){
+
+if(board[i]==""){
+
+board[i]=human
+let score=minimax(board,depth+1,true)
+board[i]=""
+
+best=Math.min(score,best)
+
+}
+
+}
+
+return best
+
 }
 
 }
@@ -202,41 +294,6 @@ b[c[2]]==p
 
 }
 
-function highlightWinner(player){
-
-let combos=[
-
-[0,1,2],
-[3,4,5],
-[6,7,8],
-
-[0,3,6],
-[1,4,7],
-[2,5,8],
-
-[0,4,8],
-[2,4,6]
-
-]
-
-combos.forEach(c=>{
-
-if(
-board[c[0]]===player &&
-board[c[1]]===player &&
-board[c[2]]===player
-){
-
-cells[c[0]].classList.add("win")
-cells[c[1]].classList.add("win")
-cells[c[2]].classList.add("win")
-
-}
-
-})
-
-}
-
 function isDraw(){
 return !board.includes("")
 }
@@ -244,6 +301,7 @@ return !board.includes("")
 function endGame(msg){
 
 document.getElementById("status").innerText=msg
+
 gameActive=false
 
 }
@@ -252,30 +310,11 @@ function restart(){
 
 board=["","","","","","","","",""]
 
-cells.forEach(c=>{
-c.innerHTML=""
-c.classList.remove("win")
-})
+cells.forEach(c=>c.innerHTML="")
 
 gameActive=true
 
 document.getElementById("status").innerText="Your Turn (X)"
-
-}
-
-function redeem(){
-
-let code=document.getElementById("redeem").value
-
-if(code==="GODISONE"){
-
-window.location.href="https://image.idntimes.com/post/20230528/img-20230528-080916-7da2d7188e7883848f03dea919bad331.jpg"
-
-}else{
-
-alert("Invalid Code")
-
-}
 
 }
 

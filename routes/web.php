@@ -143,7 +143,7 @@ Route::middleware('auth')->group(function () {
 
 
 Route::get('/wow-secret-991', function () {
-    return view('components.landing.WAW');
+    return view('components.landing.waw');
 });
 
 require __DIR__.'/auth.php';
