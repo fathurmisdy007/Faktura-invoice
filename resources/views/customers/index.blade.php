@@ -102,9 +102,14 @@
                                             {{ $customer->phone ?? '-' }}
                                         </td>
                                         <td class="px-6 py-4 text-right">
-                                            <a href="#" class="text-gray-500 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white text-sm font-medium">
-                                                Edit
-                                            </a>
+                                            <form method="POST" action="{{ route('app.customers.destroy', $customer->id) }}" class="inline-flex gap-2">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit"
+                                                    class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-red-50 text-red-600 hover:bg-red-100">
+                                                    Hapus
+                                                </button>
+                                            </form>
                                         </td>
                                     </tr>
                                 @endforeach

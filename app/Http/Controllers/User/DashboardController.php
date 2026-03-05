@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
@@ -11,50 +10,93 @@ class DashboardController extends Controller
     {
         $business = auth()->user()->business;
 
-        $invoices = $business->invoices()->get();
+        if (!$business) {
+            return view('user.dashboard', [
+                'totalInvoices' => 0,
+                'paidInvoices' => 0,
+                'unpaidInvoices' => 0,
+                'overdueInvoices' => 0,
+                'totalRevenue' => 0,
+                'dailyRevenue' => collect(),
+                'statusData' => ['paid' => 0, 'unpaid' => 0, 'overdue' => 0],
+                'recentInvoices' => collect(),
+            ]);
+        }
 
-        // KPI
-        $totalInvoices = $invoices->count();
+        /*
+        |--------------------------------------------------------------------------
+        | KPI
+        |--------------------------------------------------------------------------
+        */
 
-        $paidInvoices = $invoices
-            ->where('computed_status', 'paid')
+        $totalInvoices = $business->invoices()->count();
+
+        $paidInvoices = $business->invoices()
+            ->where('status', 'paid')
             ->count();
 
-        $unpaidInvoices = $invoices
-            ->whereIn('computed_status', ['unpaid','overdue'])
+        $unpaidInvoices = $business->invoices()
+            ->where('status', 'unpaid')
             ->count();
 
-        $totalRevenue = $invoices
-            ->where('computed_status','paid')
+        $overdueInvoices = $business->invoices()
+            ->where('status', 'overdue')
+            ->count();
+
+        $totalRevenue = $business->invoices()
+            ->where('status', 'paid')
             ->sum('total_amount');
 
-        // Revenue per bulan
-        $monthlyRevenue = $business->invoices()
-            ->where('status','paid')
-            ->selectRaw('MONTH(issue_date) as month, SUM(total_amount) as total')
-            ->groupBy('month')
-            ->pluck('total','month');
 
-        // Status Chart
+        /*
+        |--------------------------------------------------------------------------
+        | Revenue Chart (PER HARI)
+        |--------------------------------------------------------------------------
+        */
+
+        $dailyRevenue = $business->invoices()
+            ->where('status', 'paid')
+            ->selectRaw('DATE(issue_date) as date, SUM(total_amount) as total')
+            ->groupBy('date')
+            ->orderBy('date')
+            ->pluck('total', 'date');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | Status Chart
+        |--------------------------------------------------------------------------
+        */
+
         $statusData = [
-            'paid' => $invoices->where('computed_status','paid')->count(),
-            'unpaid' => $invoices->where('computed_status','unpaid')->count(),
-            'overdue' => $invoices->where('computed_status','overdue')->count(),
+            'paid' => $paidInvoices,
+            'unpaid' => $unpaidInvoices,
+            'overdue' => $overdueInvoices,
         ];
 
-        // Recent
-        $recentInvoices = $invoices
-            ->sortByDesc('created_at')
-            ->take(5);
 
-        return view('user.dashboard', compact(
-            'totalInvoices',
-            'paidInvoices',
-            'unpaidInvoices',
-            'totalRevenue',
-            'monthlyRevenue',
-            'statusData',
-            'recentInvoices'
-        ));
+        /*
+        |--------------------------------------------------------------------------
+        | Recent Invoices
+        |--------------------------------------------------------------------------
+        */
+
+        $recentInvoices = $business->invoices()
+            ->with('customer')
+            ->latest()
+            ->take(5)
+            ->get();
+
+
+        return view('user.dashboard', [
+            'totalInvoices' => $totalInvoices,
+            'paidInvoices' => $paidInvoices,
+            'unpaidInvoices' => $unpaidInvoices,
+            'overdueInvoices' => $overdueInvoices,
+            'totalRevenue' => $totalRevenue,
+            'dailyRevenue' => $dailyRevenue,
+            'statusData' => $statusData,
+            'recentInvoices' => $recentInvoices
+        ]);
     }
 }

@@ -67,10 +67,14 @@ class Invoice extends Model
             return 'draft';
         }
 
-        if ($this->status === 'unpaid' && $this->due_date->isPast()) {
+        if (in_array($this->status, ['unpaid', 'sent'], true) && $this->due_date->isPast()) {
             return 'overdue';
         }
 
-        return 'unpaid';
+        if (in_array($this->status, ['unpaid', 'sent'], true)) {
+            return 'unpaid';
+        }
+
+        return $this->status;
     }
 }

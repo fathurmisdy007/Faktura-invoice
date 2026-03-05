@@ -41,9 +41,13 @@
                         <span class="px-3 py-1 text-xs font-semibold bg-gray-200 text-gray-700 rounded-full">
                             Draft
                         </span>
-                    @elseif($invoice->status === 'unpaid')
+                    @elseif(in_array($invoice->status, ['unpaid', 'sent'], true))
                         <span class="px-3 py-1 text-xs font-semibold bg-yellow-100 text-yellow-700 rounded-full">
                             Unpaid
+                        </span>
+                    @elseif($invoice->status === 'overdue')
+                        <span class="px-3 py-1 text-xs font-semibold bg-red-100 text-red-700 rounded-full">
+                            Overdue
                         </span>
                     @elseif($invoice->status === 'paid')
                         <span class="px-3 py-1 text-xs font-semibold bg-green-100 text-green-700 rounded-full">

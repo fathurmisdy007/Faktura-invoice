@@ -39,10 +39,12 @@ Route::middleware(['auth', 'verified'])
             ->name('dashboard');
 
         // Customers
-        Route::resource('customers', CustomerController::class);
+        Route::resource('customers', CustomerController::class)
+            ->except(['create', 'show']);
 
         // Invoices
-        Route::resource('invoices', InvoiceController::class);
+        Route::resource('invoices', InvoiceController::class)
+            ->only(['index', 'create', 'store', 'show']);
 
         // Send Invoice (draft → unpaid)
         Route::patch('invoices/{invoice}/send', [InvoiceController::class, 'send'])

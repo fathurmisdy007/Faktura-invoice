@@ -61,7 +61,7 @@ class CustomerController extends Controller
 
         $customer->update($request->only(['name', 'email', 'phone', 'address']));
 
-        return redirect()->route('customers.index');
+        return redirect()->route('app.customers.index');
     }
 
     public function destroy($id)
