@@ -145,6 +145,14 @@
                         @endif
                     </div>
 
+                    @if (filled(config('services.turnstile.site_key')) && filled(config('services.turnstile.secret_key')))
+                        <div class="space-y-2">
+                            <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+                            <div class="cf-turnstile" data-sitekey="{{ config('services.turnstile.site_key') }}"></div>
+                            <x-input-error :messages="$errors->get('cf-turnstile-response')" />
+                        </div>
+                    @endif
+
                     <!-- BUTTON -->
                     <button type="submit"
                             class="w-full py-3 rounded-xl
